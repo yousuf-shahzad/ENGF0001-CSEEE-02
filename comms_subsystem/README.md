@@ -11,6 +11,7 @@ as built on 22 Nov 2026. The DevKitC in early drafts was never in the kit.
 **Live status:** both directions of the wire are proven on real hardware — 43 frames with zero CRC
 rejects one-way, five commands ACKed in 3 ms each round-trip. See `PROTOCOL.md` §2
 and `figures/bench/`.
+
 | File | What it is |
 |---|---|
 | `PROTOCOL.md` | The interface contract: link, frame format, message catalogue, MQTT seam, receiver rules, test plan |
