@@ -11,9 +11,6 @@ as built on 22 Nov 2026. The DevKitC in early drafts was never in the kit.
 **Live status:** both directions of the wire are proven on real hardware — 43 frames with zero CRC
 rejects one-way, five commands ACKed in 3 ms each round-trip. See `PROTOCOL.md` §2
 and `figures/bench/`.
-Deliberately outside the Moodle mirror at `../courses/ENGF0001 Engineering Challenges/` so a
-`moodle_pull --prune` can never delete it.
-
 | File | What it is |
 |---|---|
 | `PROTOCOL.md` | The interface contract: link, frame format, message catalogue, MQTT seam, receiver rules, test plan |
@@ -22,8 +19,10 @@ Deliberately outside the Moodle mirror at `../courses/ENGF0001 Engineering Chall
 | `firmware/host_test.cpp` | Laptop tests for the header (`g++ -std=c++17 -o host_test host_test.cpp && ./host_test`) |
 | `firmware/nano_side.ino` | Controller glue: telemetry timer, command dispatch + ack, heartbeat, failsafe, subsystem hooks |
 | `firmware/devkit_bridge.ino` | Bridge glue: UART → MQTT JSON, command subscription → `C` frames, retry, LWT/status |
-| `meeting-brief.md` | Implementation-plan input for the team meeting |
-| `gantt-comms.csv` | Plan rows, importable into Excel/Sheets/Project |
+| `bench-wiring.md` | Measured pin map and wiring notes for both boards |
+| `diagnostics/` | Small sketches for isolating UART, RX/TX and command-path faults |
+| `figures/` | Report-ready diagrams, measurement plots and their generators |
+| `handover/xinna/` | Sanitized bridge reference handed to the bridge/dashboard lead |
 
 Both test suites pass (11 cases in Python, 16 in C++), and both sketches compile with `g++` against a
 stub Arduino shim — so the frame layer is not the thing that breaks at integration.
@@ -41,7 +40,7 @@ crossed TX→RX plus GND; debug on each board's own USB `Serial`.
 
 ## Local bench broker
 
-`podman start cseee02-broker` starts the Mosquitto container (config: `broker/mosquitto.conf`,
+`podman start cseee02-broker` starts the Mosquitto container (config kept on the bench, not committed;
 anonymous access, persistence off). It listens on `BENCH_BROKER_IP:1883`, which is the `MQTT_HOST` in
 `firmware/devkit_bridge.ino`. Subscribe with
 `podman exec cseee02-broker mosquitto_sub -h localhost -t 'bioreactor/cseee02/#' -v`.
