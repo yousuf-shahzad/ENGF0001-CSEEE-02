@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6.5" markerHeight="6.5"
+            orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6.5" markerHeight="6.5"
+            orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6470"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" fill="#1a1a1a">
+  <text x="25" y="40" font-size="15" text-anchor="start" font-weight="bold" fill="#1a1a1a">What happens when the link goes silent</text>
+  <text x="25" y="60" font-size="10.5" text-anchor="start" font-weight="normal" fill="#5b6470" font-style="italic">Two state machines, one per board. They are separate on purpose: each board protects its own outputs without needing the other alive.</text>
+  <text x="250" y="100" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Controller — board A</text>
+  <text x="250" y="118" font-size="10" text-anchor="middle" font-weight="normal" fill="#5b6470">holds the heater output</text>
+  <text x="750" y="100" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Bridge — board B</text>
+  <text x="750" y="118" font-size="10" text-anchor="middle" font-weight="normal" fill="#5b6470">holds the socket to the broker</text>
+  <rect x="90" y="160" width="210" height="86" rx="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+  <text x="195" y="190" font-size="14" text-anchor="middle" font-weight="bold" fill="#1a1a1a">RUN</text>
+  <text x="195" y="210" font-size="10" text-anchor="middle" font-weight="normal" fill="#1a1a1a">T every 500 ms</text>
+  <text x="195" y="226" font-size="10" text-anchor="middle" font-weight="normal" fill="#5b6470">H every 1 s</text>
+  <rect x="90" y="330" width="210" height="86" rx="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+  <text x="195" y="360" font-size="14" text-anchor="middle" font-weight="bold" fill="#1a1a1a">SAFE STATE</text>
+  <text x="195" y="380" font-size="10" text-anchor="middle" font-weight="normal" fill="#1a1a1a">heater off</text>
+  <text x="195" y="396" font-size="10" text-anchor="middle" font-weight="normal" fill="#5b6470">stirrer at baseline</text>
+  <path d="M195,246 L195,326" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ah)"/>
+  <text x="205" y="274" font-size="10.5" text-anchor="start" font-weight="bold" fill="#1a1a1a">no valid frame for ≥ 5 s</text>
+  <text x="205" y="288" font-size="10" text-anchor="start" font-weight="bold" fill="#1a1a1a">or cloud=0 for ≥ 30 s (D7)</text>
+  <text x="205" y="304" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b6470">wire pulled, bridge dead,</text>
+  <text x="205" y="317" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b6470">or no supervisor reachable</text>
+  <path d="M90,350 L60,350 L60,190 L86,190" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ah)"/>
+  <text x="52" y="270" font-size="10.5" fill="#1a1a1a" text-anchor="middle" transform="rotate(-90 52 270)">heat/stir command → resume</text>
+  <path d="M300,185 L340,185 L340,220 L304,220" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ah)"/>
+  <text x="346" y="206" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b6470">frames in</text>
+  <rect x="590" y="160" width="210" height="86" rx="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+  <text x="695" y="190" font-size="14" text-anchor="middle" font-weight="bold" fill="#1a1a1a">LINK UP</text>
+  <text x="695" y="210" font-size="10" text-anchor="middle" font-weight="normal" fill="#1a1a1a">MQTT connected</text>
+  <text x="695" y="226" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#5b6470">status: retained link=up</text>
+  <rect x="590" y="330" width="210" height="86" rx="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+  <text x="695" y="360" font-size="14" text-anchor="middle" font-weight="bold" fill="#1a1a1a">LINK DOWN</text>
+  <text x="695" y="380" font-size="10" text-anchor="middle" font-weight="normal" fill="#1a1a1a">publishes retained status</text>
+  <text x="695" y="396" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#5b6470" font-family="DejaVu Sans Mono, Liberation Mono, Consolas, monospace">{"link":"down"}</text>
+  <path d="M695,246 L695,326" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ah)"/>
+  <text x="705" y="280" font-size="10.5" text-anchor="start" font-weight="bold" fill="#1a1a1a">3 s with no frame on the UART</text>
+  <text x="705" y="296" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b6470">the dashboard learns the link died</text>
+  <text x="705" y="310" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b6470">instead of reading stale data</text>
+  <path d="M590,350 L560,350 L560,190 L586,190" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ah)"/>
+  <text x="552" y="270" font-size="10.5" fill="#1a1a1a" text-anchor="middle" transform="rotate(-90 552 270)">frame on UART → up</text>
+  <line x1="90" y1="480" x2="950" y2="480" stroke="#5b6470" stroke-width="1.4"/>
+  <line x1="90" y1="474" x2="90" y2="486" stroke="#5b6470" stroke-width="1.4"/>
+  <text x="90" y="470" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">0 s</text>
+  <text x="90" y="502" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#5b6470">last frame</text>
+  <line x1="230" y1="474" x2="230" y2="486" stroke="#5b6470" stroke-width="1.4"/>
+  <text x="230" y="470" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">1 s</text>
+  <text x="230" y="502" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#5b6470">heartbeat due</text>
+  <line x1="370" y1="474" x2="370" y2="486" stroke="#5b6470" stroke-width="1.4"/>
+  <text x="370" y="470" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">3 s</text>
+  <text x="370" y="502" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#5b6470">bridge declares link down</text>
+  <line x1="510" y1="474" x2="510" y2="486" stroke="#5b6470" stroke-width="1.4"/>
+  <text x="510" y="470" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">5 s</text>
+  <text x="510" y="502" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#5b6470">controller fails safe</text>
+  <text x="25" y="540" font-size="10.5" text-anchor="start" font-weight="normal" fill="#5b6470" font-style="italic">The two thresholds are deliberate: the bridge announces the fault early so a human sees it, while the controller waits long enough not to shut the heater off during a benign retransmission.</text>
+
+  </g>
+</svg>

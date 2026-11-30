@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="470" viewBox="0 0 780 470">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" fill="#1a1a1a">
+  <line x1="85" y1="392.0" x2="750" y2="392.0" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="396.0" font-size="11" text-anchor="end" fill="#5b6470">0</text>
+  <line x1="85" y1="320.4" x2="750" y2="320.4" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="324.4" font-size="11" text-anchor="end" fill="#5b6470">25</text>
+  <line x1="85" y1="248.8" x2="750" y2="248.8" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="252.8" font-size="11" text-anchor="end" fill="#5b6470">50</text>
+  <line x1="85" y1="177.2" x2="750" y2="177.2" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="181.2" font-size="11" text-anchor="end" fill="#5b6470">75</text>
+  <line x1="85" y1="105.6" x2="750" y2="105.6" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="109.6" font-size="11" text-anchor="end" fill="#5b6470">100</text>
+  <line x1="85" y1="34.0" x2="750" y2="34.0" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="38.0" font-size="11" text-anchor="end" fill="#5b6470">125</text>
+  <line x1="85.0" y1="392" x2="85.0" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="85.0" y="412" font-size="11" text-anchor="middle" fill="#5b6470">0</text>
+  <line x1="205.9" y1="392" x2="205.9" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="205.9" y="412" font-size="11" text-anchor="middle" fill="#5b6470">1</text>
+  <line x1="326.8" y1="392" x2="326.8" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="326.8" y="412" font-size="11" text-anchor="middle" fill="#5b6470">2</text>
+  <line x1="447.7" y1="392" x2="447.7" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="447.7" y="412" font-size="11" text-anchor="middle" fill="#5b6470">3</text>
+  <line x1="568.6" y1="392" x2="568.6" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="568.6" y="412" font-size="11" text-anchor="middle" fill="#5b6470">4</text>
+  <line x1="689.5" y1="392" x2="689.5" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="689.5" y="412" font-size="11" text-anchor="middle" fill="#5b6470">5</text>
+  <line x1="85" y1="392" x2="750" y2="392" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="85" y1="34" x2="85" y2="392" stroke="#1a1a1a" stroke-width="1.4"/>
+  <text x="417.5" y="440" font-size="12" text-anchor="middle">Command number (in the order the bridge sent them)</text>
+  <text x="22" y="213.0" font-size="12" text-anchor="middle" transform="rotate(-90 22 213.0)">Acknowledgement latency (ms)</text>
+  <line x1="85" y1="105.6" x2="750" y2="105.6" stroke="#b3261e" stroke-width="1.4" stroke-dasharray="7 5"/>
+  <text x="744" y="97.6" font-size="11" text-anchor="end" fill="#b3261e">100 ms specification</text>
+  <circle cx="205.9" cy="383.4" r="4" fill="#1a1a1a"/>
+  <circle cx="326.8" cy="383.4" r="4" fill="#1a1a1a"/>
+  <circle cx="447.7" cy="383.4" r="4" fill="#1a1a1a"/>
+  <circle cx="568.6" cy="383.4" r="4" fill="#1a1a1a"/>
+  <circle cx="689.5" cy="383.4" r="4" fill="#1a1a1a"/>
+  <text x="93" y="50" font-size="11" fill="#5b6470">filled = acked inside spec; open = missed spec or not acked (n=5)</text>
+  </g>
+</svg>

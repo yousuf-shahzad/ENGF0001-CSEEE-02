@@ -1,0 +1,17 @@
+id,task,workstream,owner,start,end,days,depends_on,milestone,deliverable
+C1,"Circulate frame spec v0.2; settle board, link and pH-bus decisions",Comms,Comms lead,2026-11-06,2026-11-06,1,,yes,PROTOCOL.md v0.2 in team channel
+C2,"Close the three open decisions: telemetry rate, MQTT seam owner, command set + limits",Comms,Comms lead,2026-11-13,2026-11-14,1,C1,,D4-D6 answered in writing
+C3,"DESIGN FREEZE: publish frozen pin map, message format and protocol v1.0 to the team",Comms,Comms lead,2026-11-13,2026-11-14,1,C1,yes,PROTOCOL.md v1.0 + pin table
+C4,"Bench session: wire Nano-DevKit link, telemetry, ack, corrupt frame, failsafe, broker-offline",Comms,Comms lead,2026-11-13,2026-11-16,2,C3,yes,Six bench-test results recorded
+C5,"Publish Arduino + ESP32 API wrappers and subsystem hooks (sensors_*, actuators_*, cloud_*)",Comms,Comms lead,2026-11-16,2026-11-20,5,C3,,Both repos build against the hooks
+C6,"Put real sensor readings into telemetry frames (heating, stirring, pH leads fill stubs)",Comms,Comms lead + subsystem leads,2026-11-18,2026-11-25,6,C5,,Telemetry carrying real values
+C7,"Command path: dashboard to bridge to Nano to actuator and back, with retry",Comms,Comms lead + dashboard lead,2026-11-23,2026-11-27,5,C6,yes,Dashboard button moves a real actuator
+C8,"Error handling: crc, len, range, busy, unsupported, duplicate suppression, 5 s safe state",Comms,Comms lead,2026-11-24,2026-11-30,5,C6,,Error-code table and tests
+C9,"Comms acceptance run: 1 h soak, zero unhandled CRC, ack within 100 ms, safe state on unplug",Comms,Comms lead,2026-11-30,2026-12-04,5,C8,yes,Comms subsystem signed off (4 Dec)
+C10,"INTEGRATION: Arduino-ESP32 link joined to the physical subsystems, end-to-end test",Integration,Comms lead + whole team,2026-12-04,2026-12-08,3,C9,,Whole system running end to end
+C11,Full-system retest after each integration fix,Integration,Whole team,2026-12-08,2026-12-10,3,C10,yes,System working by 10 Dec latest
+C12,"Soak results, graphs, Communication section draft (spec, design, implementation, testing, evaluation)",Report,Comms lead,2026-12-10,2026-12-14,3,C11,,Draft in report template
+C13,Demo script plus canned-telemetry fallback rehearsal,Comms,Comms lead + whole team,2026-12-11,2026-12-13,1,C11,yes,Rehearsed viva
+C14,"Communication section final, numbers consistent with the test log",Report,Comms lead,2026-12-14,2026-12-16,3,C12,yes,"Section in, report to proofread 16 Dec"
+C15,"Proofread: read the other sections, fix and sign off",Report,Whole team,2026-12-16,2026-12-18,3,C14,yes,Final report submitted 14:00 18 Dec
+A1,Team demonstration (10%),Assessment,Whole team,2026-12-14,2026-12-14,1,C13,yes,MPEB 6.02

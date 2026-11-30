@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="470" viewBox="0 0 780 470">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" fill="#1a1a1a">
+  <line x1="85" y1="392.0" x2="750" y2="392.0" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="396.0" font-size="11" text-anchor="end" fill="#5b6470">0</text>
+  <line x1="85" y1="320.4" x2="750" y2="320.4" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="324.4" font-size="11" text-anchor="end" fill="#5b6470">0.2</text>
+  <line x1="85" y1="248.8" x2="750" y2="248.8" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="252.8" font-size="11" text-anchor="end" fill="#5b6470">0.4</text>
+  <line x1="85" y1="177.2" x2="750" y2="177.2" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="181.2" font-size="11" text-anchor="end" fill="#5b6470">0.6</text>
+  <line x1="85" y1="105.6" x2="750" y2="105.6" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="109.6" font-size="11" text-anchor="end" fill="#5b6470">0.8</text>
+  <line x1="85" y1="34.0" x2="750" y2="34.0" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="38.0" font-size="11" text-anchor="end" fill="#5b6470">1</text>
+  <line x1="85.0" y1="392" x2="85.0" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="85.0" y="412" font-size="11" text-anchor="middle" fill="#5b6470">0</text>
+  <line x1="85" y1="392" x2="750" y2="392" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="85" y1="34" x2="85" y2="392" stroke="#1a1a1a" stroke-width="1.4"/>
+  <text x="417.5" y="440" font-size="12" text-anchor="middle">Elapsed soak time (min)</text>
+  <text x="22" y="213.0" font-size="12" text-anchor="middle" transform="rotate(-90 22 213.0)">Cumulative count since the soak started</text>
+  <polyline points="478.2,392.0 544.7,392.0 750.0,392.0" fill="none" stroke="#1a1a1a" stroke-width="1.8"/>
+  <text x="742.0" y="384.0" font-size="11" text-anchor="end">CRC rejects: 0</text>
+  <polyline points="478.2,392.0 544.7,392.0 750.0,392.0" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <text x="742.0" y="384.0" font-size="11" text-anchor="end">buffer timeouts: 0</text>
+  <text x="93" y="50" font-size="11" fill="#5b6470">zero rejects and zero timeouts is the pass condition</text>
+  </g>
+</svg>

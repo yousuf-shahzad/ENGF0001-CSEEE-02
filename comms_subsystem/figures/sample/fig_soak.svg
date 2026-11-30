@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="470" viewBox="0 0 780 470">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" fill="#1a1a1a">
+  <line x1="85" y1="392.0" x2="750" y2="392.0" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="396.0" font-size="11" text-anchor="end" fill="#5b6470">0</text>
+  <line x1="85" y1="320.4" x2="750" y2="320.4" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="324.4" font-size="11" text-anchor="end" fill="#5b6470">0.5</text>
+  <line x1="85" y1="248.8" x2="750" y2="248.8" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="252.8" font-size="11" text-anchor="end" fill="#5b6470">1</text>
+  <line x1="85" y1="177.2" x2="750" y2="177.2" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="181.2" font-size="11" text-anchor="end" fill="#5b6470">1.5</text>
+  <line x1="85" y1="105.6" x2="750" y2="105.6" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="109.6" font-size="11" text-anchor="end" fill="#5b6470">2</text>
+  <line x1="85" y1="34.0" x2="750" y2="34.0" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="75" y="38.0" font-size="11" text-anchor="end" fill="#5b6470">2.5</text>
+  <line x1="85.0" y1="392" x2="85.0" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="85.0" y="412" font-size="11" text-anchor="middle" fill="#5b6470">0</text>
+  <line x1="162.6" y1="392" x2="162.6" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="162.6" y="412" font-size="11" text-anchor="middle" fill="#5b6470">7</text>
+  <line x1="240.2" y1="392" x2="240.2" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="240.2" y="412" font-size="11" text-anchor="middle" fill="#5b6470">14</text>
+  <line x1="317.8" y1="392" x2="317.8" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="317.8" y="412" font-size="11" text-anchor="middle" fill="#5b6470">21</text>
+  <line x1="395.3" y1="392" x2="395.3" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="395.3" y="412" font-size="11" text-anchor="middle" fill="#5b6470">28</text>
+  <line x1="472.9" y1="392" x2="472.9" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="472.9" y="412" font-size="11" text-anchor="middle" fill="#5b6470">35</text>
+  <line x1="550.5" y1="392" x2="550.5" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="550.5" y="412" font-size="11" text-anchor="middle" fill="#5b6470">42</text>
+  <line x1="628.1" y1="392" x2="628.1" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="628.1" y="412" font-size="11" text-anchor="middle" fill="#5b6470">49</text>
+  <line x1="705.7" y1="392" x2="705.7" y2="397" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="705.7" y="412" font-size="11" text-anchor="middle" fill="#5b6470">56</text>
+  <line x1="85" y1="392" x2="750" y2="392" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="85" y1="34" x2="85" y2="392" stroke="#1a1a1a" stroke-width="1.4"/>
+  <text x="417.5" y="440" font-size="12" text-anchor="middle">Elapsed soak time (min)</text>
+  <text x="22" y="213.0" font-size="12" text-anchor="middle" transform="rotate(-90 22 213.0)">Cumulative count since the soak started</text>
+  <polyline points="85.0,392.0 140.4,392.0 195.8,248.8 251.2,248.8 306.7,248.8 362.1,248.8 417.5,105.6 472.9,105.6 528.3,105.6 583.8,105.6 639.2,105.6 694.6,105.6 750.0,105.6" fill="none" stroke="#1a1a1a" stroke-width="1.8"/>
+  <text x="742.0" y="97.6" font-size="11" text-anchor="end">CRC rejects: 2</text>
+  <polyline points="85.0,392.0 140.4,392.0 195.8,392.0 251.2,392.0 306.7,248.8 362.1,248.8 417.5,248.8 472.9,248.8 528.3,248.8 583.8,248.8 639.2,248.8 694.6,248.8 750.0,248.8" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <text x="742.0" y="240.8" font-size="11" text-anchor="end">buffer timeouts: 1</text>
+  <text x="93" y="50" font-size="11" fill="#5b6470">zero rejects and zero timeouts is the pass condition</text>
+  <text x="390.0" y="235.0" font-size="46" fill="#b3261e" fill-opacity="0.28" text-anchor="middle" font-weight="bold" transform="rotate(-24 390.0 235.0)">SAMPLE — NOT BENCH DATA</text>
+  </g>
+</svg>
