@@ -22,7 +22,7 @@ No divider, no level shifting: both boards are 3.3 V ESP32-S3.
 - **115200, 8N1**, on `Serial1` at both ends. **Pins must be bound explicitly:**
   `LINK.begin(115200, SERIAL_8N1, 0, 1)` — RX is the pin printed **RX0 (GPIO0)** and TX the pin
   printed **TX1 (GPIO1)**. The official Arduino pinout PDF says GPIO44/43; that is *not* what these
-  two boards use. See `PROTOCOL.md` §2 and `HANDOFF.md` §13.
+  two boards use. See `PROTOCOL.md` §2.
 - `Serial` on each board is USB CDC, so **USB debug and the link run simultaneously** on both.
 - `LINK_BAUD` must match in both sketches. Garbled text on both monitors is a baud mismatch far more
   often than broken hardware — check that first, don't start re-soldering.

@@ -24,7 +24,7 @@ defined failure behaviour — plus the report section and viva answers that go w
 - Both sketches exist: `firmware/nano_side.ino`, `firmware/devkit_bridge.ino`.
 - Re-dated plan: `gantt-comms.csv` (mapped onto the team's agreed 14 Nov / 4 Dec / 10 Dec / 16 Dec stages).
 
-Physical proof achieved 22 Nov: frames in both directions on real hardware; see HANDOFF.md §§13–14.
+Physical proof achieved 22 Nov: frames in both directions on real hardware.
 
 ## Next actions, in order
 

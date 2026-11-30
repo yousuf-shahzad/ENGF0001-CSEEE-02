@@ -46,4 +46,4 @@ GND ───────────────────────── 
 `ts` in the telemetry payload is currently `millis()` (uptime), not ISO 8601 as PROTOCOL.md originally
 proposed — settle the format with Zach and Aminesh before the report is final.
 
-Questions: ask in the team channel; the full bench history is in `HANDOFF.md` §§13–15 in Wasay's folder.
+Questions: ask in the team channel.

@@ -9,7 +9,7 @@ Architecture: **Nano ESP32 = local controller, Nano ESP32 = bridge / MQTT client
 as built on 22 Nov 2026. The DevKitC in early drafts was never in the kit.
 
 **Live status:** both directions of the wire are proven on real hardware — 43 frames with zero CRC
-rejects one-way, five commands ACKed in 3 ms each round-trip. See `PROTOCOL.md` §2, `HANDOFF.md` §§13–14
+rejects one-way, five commands ACKed in 3 ms each round-trip. See `PROTOCOL.md` §2
 and `figures/bench/`.
 Deliberately outside the Moodle mirror at `../courses/ENGF0001 Engineering Challenges/` so a
 `moodle_pull --prune` can never delete it.
