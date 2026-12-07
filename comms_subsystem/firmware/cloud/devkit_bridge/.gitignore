@@ -1,0 +1,5 @@
+# build artefacts from `arduino-cli compile`
+build/
+*.elf
+*.map
+*.bin

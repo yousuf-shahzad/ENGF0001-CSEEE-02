@@ -19,7 +19,9 @@ and `figures/bench/`.
 | `firmware/comms_protocol.h` | The same format in plain C++, no Arduino deps — included unchanged by both sketches |
 | `firmware/host_test.cpp` | Laptop tests for the header (`g++ -std=c++17 -o host_test host_test.cpp && ./host_test`) |
 | `firmware/nano_side.ino` | Controller glue: telemetry timer, command dispatch + ack, heartbeat, failsafe, subsystem hooks |
-| `firmware/devkit_bridge.ino` | Bridge glue: UART → MQTT JSON, command subscription → `C` frames, retry, LWT/status |
+| `firmware/devkit_bridge.ino` | Bridge glue: UART → MQTT JSON, command subscription → `C` frames, retry, LWT/status (local bench broker, plain TCP) |
+| `firmware/cloud/devkit_bridge/` | **Demo build** of the bridge: same UART side, TLS to the team's EMQX broker, `bridge` login, pinned CA, MAC client ID. `secrets.h` is a template |
+| `firmware/wifi_join.h` | One place deciding PSK vs eduroam, shared by both bridge builds |
 | `bench-wiring.md` | Measured pin map and wiring notes for both boards |
 | `diagnostics/` | Small sketches for isolating UART, RX/TX and command-path faults |
 | `figures/` | Report-ready diagrams, measurement plots and their generators |

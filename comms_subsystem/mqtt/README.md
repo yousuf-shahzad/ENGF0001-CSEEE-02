@@ -48,12 +48,18 @@ Ask the team's EMQX administrator for the MQTT login for your task through a pri
 
 ## Connect the ESP32 bridge
 
-The checked-in [bridge sketch](../firmware/devkit_bridge.ino) uses the local bench broker over plain TCP. Prepare a local cloud build with these changes:
+There are two bridge builds, and the one to flash for the demo is committed:
 
-1. Set `MQTT_HOST` to the hostname above and `MQTT_PORT` to `8883`. Keep PubSubClient and change its network client to `WiFiClientSecure`.
-2. Load the PEM CA with `net.setCACert(...)` and sync the ESP32 clock before the first TLS handshake. Keep the Wi-Fi and MQTT passwords in a local `secrets.h` outside the Git checkout.
-3. Pass the `bridge` username and password into `mqtt.connect(...)` ahead of the existing Last Will arguments. Keep the status topic and retained Will enabled.
-4. Upload to the bridge Nano ESP32. Check for `mqtt=1` in its USB serial output, live telemetry in Node-RED, and a `bridge_offline` status after an unexpected bridge disconnect. Repeat on the network you plan to use in the lab. Test setpoint execution with the integrated controller firmware and confirm the value in telemetry.
+- [cloud build](../firmware/cloud/devkit_bridge/) — TLS to this broker on 8883, `bridge` login, pinned
+  CA, MAC-derived client ID. Fill `secrets.h` from the template and flash. This is the demo build.
+- [bench build](../firmware/devkit_bridge.ino) — plain TCP to a local Mosquitto on 1883, anonymous.
+  Useful when there is no network at all; it cannot reach this broker.
+
+Neither carries credentials: Wi-Fi and MQTT passwords live in an untracked `secrets.h`.
+
+To check the cloud build on hardware, read its USB serial: `mqtt=1` and a real `clock=` value mean it
+reached the broker, live telemetry in Node-RED confirms the publish path, and an unexpected bridge
+disconnect should leave a retained `{"link":"down","reason":"bridge_offline"}` on `…/status`.
 
 [ESP32 example for EMQX over TLS](https://docs.emqx.com/en/cloud/latest/connect_to_deployments/esp32.html)
 
