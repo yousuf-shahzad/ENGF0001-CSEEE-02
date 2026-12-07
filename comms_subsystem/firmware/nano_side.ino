@@ -40,6 +40,7 @@ void  control_allOff();
 void  control_setHeat(float celsius);
 void  control_setStir(float rpm);
 void  control_startPHCalibration(float bufferValue);
+void  control_tick();                       // local feedback loops, called once per loop()
 void  cloud_changed(bool up, unsigned long outageMs);
 float control_heatSetpoint();
 float control_stirSetpoint();
@@ -174,26 +175,139 @@ void loop()
                       parser.ok(), parser.crc(), parser.lenErr(), parser.timeouts());
     }
 
-    // TODO (heating / stirring / pH leads): run the local feedback loops here.
-    // They must not block — the link is polled by this loop.
+    // Local feedback loops. Non-blocking: each one gates on its own interval and returns.
+    control_tick();
 }
 
 // ============================ hooks for the subsystem leads ============================
 // Called once on each uplink change, with the length of the outage just ended (0 when going down).
 void  cloud_changed(bool /*up*/, unsigned long /*outageMs*/) { /* TODO: policy decision, PROTOCOL.md §4 */ }
 
+// ------------------------------------------------------------------ stirring
+// Ported from physical_subsytem/stirring_control.ino (Nevir's sketch) on 7 Dec 2026, so the loop
+// runs inside the controller firmware instead of a sketch that talks text over USB. His constants,
+// his PI design; the only additions are the interval guard and the shared sensor/command hooks.
+// Pins per physical_subsytem/PIN-ALLOCATION.md: D10 = MOSFET gate, D2 = hall sensor.
+static const int STIR_PWM_PIN  = 10;   // printed D10, GPIO21
+static const int STIR_HALL_PIN = 2;    // printed D2,  GPIO5
 
-void  sensors_begin()                            { /* TODO: probe pins */ }
-float sensors_tempC()                            { return NAN; }
-float sensors_pH()                               { return NAN; }
-float sensors_rpm()                              { return NAN; }
+static const float STIR_PULSES_PER_REV = 70.0f;
+static const float STIR_KV             = 250.0f;   // rpm per volt
+static const float STIR_T              = 0.15f;    // motor + load time constant, s
+static const float STIR_SUPPLY_V       = 5.0f;
+static const float STIR_RPM_MAX        = 1500.0f;
 
-void  control_begin()                            { /* TODO: pinMode, PWM setup */ }
-void  control_allOff()                           { /* TODO: heater LOW, stirrer 0 */ }
-void  control_setHeat(float celsius)             { /* TODO: set PI setpoint */ }
-void  control_setStir(float rpm)                 { /* TODO: set duty via PI or PWM */ }
-void  control_startPHCalibration(float buffer)   { /* TODO */ }
-float control_heatSetpoint()                     { return NAN; }
-float control_stirSetpoint()                     { return 0; }
-bool  control_heatOn()                           { return false; }
-bool  control_stirOn()                           { return false; }
+static const float STIR_WN   = 1.0f / STIR_T;                       // 'Fast' design
+static const float STIR_WO   = 1.0f / STIR_T;
+static const float STIR_KP   = (2.0f * 1.0f * STIR_WN / STIR_WO - 1.0f) / STIR_KV;
+static const float STIR_KI   = (STIR_WN * STIR_WN) / (STIR_KV * STIR_WO);
+static const float STIR_HZ_TO_RPM = 60.0f / STIR_PULSES_PER_REV;
+
+// Reject pulses closer together than the period of STIR_RPM_MAX: faster than the motor can turn
+// is electrical noise, not speed.
+static const unsigned long STIR_MIN_PULSE_US =
+    (unsigned long)(60000000.0f / (STIR_RPM_MAX * STIR_PULSES_PER_REV));
+static const unsigned long STIR_STALL_US = 100000;   // 0.1 s with no pulse -> 0 rpm
+static const unsigned long STIR_LOOP_US  = 10000;    // 10 ms PI period (100 Hz)
+
+static volatile unsigned long stirPrevPulseUs = 0;
+static volatile unsigned long stirLastPulseUs = 0;
+static volatile float         stirFreqHz      = 0.0f;
+
+static float         stirTargetRpm   = 0.0f;
+static float         stirMeasuredRpm = 0.0f;
+static float         stirIntegral    = 0.0f;
+static unsigned long stirLastLoopUs  = 0;
+
+static void stirPulseIsr()
+{
+    const unsigned long nowUs = micros();
+    const unsigned long dtUs  = nowUs - stirPrevPulseUs;
+    if (dtUs <= STIR_MIN_PULSE_US) return;
+    stirFreqHz      = 0.75f * stirFreqHz + 0.25f * (1000000.0f / (float)dtUs);
+    stirPrevPulseUs = nowUs;
+    stirLastPulseUs = nowUs;
+}
+
+static void stirUpdateMeasured(unsigned long nowUs)
+{
+    noInterrupts();
+    const unsigned long lastPulse = stirLastPulseUs;
+    const float         freq      = stirFreqHz;
+    interrupts();
+
+    if (nowUs - lastPulse > STIR_STALL_US) {
+        noInterrupts();
+        stirFreqHz = 0.0f;
+        interrupts();
+        stirMeasuredRpm = 0.0f;
+    } else {
+        stirMeasuredRpm = freq * STIR_HZ_TO_RPM;
+    }
+}
+
+// Runs the PI loop at 100 Hz. Returns immediately when the interval has not elapsed, so it never
+// holds the link polling in loop().
+void control_tick()
+{
+    const unsigned long nowUs     = micros();
+    const unsigned long elapsedUs = nowUs - stirLastLoopUs;
+    if (elapsedUs < STIR_LOOP_US) return;
+    stirLastLoopUs = nowUs;
+    const float dt = elapsedUs * 1e-6f;
+
+    stirUpdateMeasured(nowUs);
+
+    if (stirTargetRpm <= 0.0f) {
+        stirIntegral = 0.0f;
+        analogWrite(STIR_PWM_PIN, 0);
+        return;
+    }
+
+    const float error = stirTargetRpm - stirMeasuredRpm;
+    stirIntegral += STIR_KI * error * dt;
+    stirIntegral = constrain(stirIntegral, 0.0f, STIR_SUPPLY_V);   // anti-windup
+
+    float volts = STIR_KP * error + stirIntegral;
+    volts = constrain(volts, 0.0f, STIR_SUPPLY_V);
+
+    int duty = (int)((volts / STIR_SUPPLY_V) * 255.0f + 0.5f);
+    analogWrite(STIR_PWM_PIN, constrain(duty, 0, 255));
+}
+
+
+
+void  sensors_begin()
+{
+    pinMode(STIR_HALL_PIN, INPUT_PULLUP);
+    attachInterrupt(digitalPinToInterrupt(STIR_HALL_PIN), stirPulseIsr, RISING);
+}
+float sensors_tempC()                            { return NAN;   /* heating lead */ }
+float sensors_pH()                               { return NAN;   /* pH lead */ }
+float sensors_rpm()                              { return stirMeasuredRpm; }
+
+void  control_begin()
+{
+    pinMode(STIR_PWM_PIN, OUTPUT);
+    analogWrite(STIR_PWM_PIN, 0);
+    stirLastLoopUs = micros();
+}
+void  control_allOff()
+{
+    stirTargetRpm = 0.0f;
+    stirIntegral  = 0.0f;
+    noInterrupts();
+    stirFreqHz = 0.0f;
+    interrupts();
+    analogWrite(STIR_PWM_PIN, 0);
+    // Heater output is not assigned yet (no heater code is committed and no pin is allocated):
+    // drive it LOW here once Leonardo/David name the pin, in the same place, so the failsafe
+    // keeps de-energising both actuators.
+}
+void  control_setHeat(float /*celsius*/)          { /* heating lead */ }
+void  control_setStir(float rpm)                  { stirTargetRpm = constrain(rpm, 0.0f, STIR_RPM_MAX); }
+void  control_startPHCalibration(float /*buffer*/){ /* pH lead */ }
+float control_heatSetpoint()                      { return NAN; }
+float control_stirSetpoint()                      { return stirTargetRpm; }
+bool  control_heatOn()                            { return false; }
+bool  control_stirOn()                            { return stirTargetRpm > 0.0f; }
