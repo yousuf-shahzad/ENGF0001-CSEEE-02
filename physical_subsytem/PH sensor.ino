@@ -6,7 +6,7 @@
   Arduino: Uno / Kora328
 
   Acid Pump: D9
-  Alkali Pump: D10
+  Alkali Pump: D5
 
   Computer Master Switch:
     ON     = Enable automatic pump control
@@ -32,7 +32,7 @@ const float pH_Max = defaultPH + pHTolerance;
 // ---------- Pump pins ----------
 
 const int AcidPump = 9;
-const int AlkaliPump = 10;
+const int AlkaliPump = 5;   // moved off D10 on 7 Dec: D10 went to the stirrer MOSFET
 
 // ---------- Timing ----------
 
