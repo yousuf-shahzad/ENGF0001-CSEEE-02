@@ -195,7 +195,18 @@ static const float STIR_PULSES_PER_REV = 70.0f;
 static const float STIR_KV             = 250.0f;   // rpm per volt
 static const float STIR_T              = 0.15f;    // motor + load time constant, s
 static const float STIR_SUPPLY_V       = 5.0f;
-static const float STIR_RPM_MAX        = 1500.0f;
+static const float STIR_RPM_MAX        = 1500.0f;  // protocol ceiling: 500-1500 per the brief
+
+// What the drive can actually reach: a DC motor's no-load speed is Kv x rail, so 250 rpm/V x 5 V
+// = 1250 rpm at 100 % duty. A 1500 rpm setpoint therefore sat pinned at full duty and never
+// arrived, while the protocol still accepted it. Commands above this stay legal (the specified
+// range is 500-1500) but the setpoint is clamped here, so the loop settles instead of hunting at
+// saturation and telemetry reports the target it is really chasing.
+//
+// The Kv above is a datasheet figure, not a measurement. Bench-measure the motor's top speed and
+// put the measured number here; if the drive is fed from a different rail, STIR_SUPPLY_V above
+// carries that too and this follows it.
+static const float STIR_RPM_DRIVE_MAX  = STIR_KV * STIR_SUPPLY_V;   // 1250 rpm at 5 V
 
 static const float STIR_WN   = 1.0f / STIR_T;                       // 'Fast' design
 static const float STIR_WO   = 1.0f / STIR_T;
@@ -305,7 +316,16 @@ void  control_allOff()
     // keeps de-energising both actuators.
 }
 void  control_setHeat(float /*celsius*/)          { /* heating lead */ }
-void  control_setStir(float rpm)                  { stirTargetRpm = constrain(rpm, 0.0f, STIR_RPM_MAX); }
+void  control_setStir(float rpm)
+{
+    if (rpm > STIR_RPM_DRIVE_MAX) {
+        // Accepted by the protocol, unreachable by the drive — say so rather than let the
+        // operator infer a broken loop from a setpoint that never arrives.
+        Serial.printf("[stir] %.0f rpm requested, drive ceiling is %.0f rpm\n",
+                      rpm, STIR_RPM_DRIVE_MAX);
+    }
+    stirTargetRpm = constrain(rpm, 0.0f, STIR_RPM_DRIVE_MAX);
+}
 void  control_startPHCalibration(float /*buffer*/){ /* pH lead */ }
 float control_heatSetpoint()                      { return NAN; }
 float control_stirSetpoint()                      { return stirTargetRpm; }
