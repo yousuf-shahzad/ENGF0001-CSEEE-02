@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nano ESP32 Wiring</title>
+<meta name="claude:search" content="Wiring reference for an Arduino Nano ESP32 bioreactor controller. A drawn top view of the board marks every pin in use, colour-coded for heating, stirring, pH and the link to the bridge. Schematic-style wiring diagrams for each subsystem come with numbered wire lists, followed by a pin-by-pin table and a ground-wiring diagram. Similar to a printed pinout card or a wiring harness chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a bench reference read with a soldering iron in hand
+   IDEA the printed pinout card that ships with a dev board, recoloured per subsystem like metro lines
+   PICTURE the Nano ESP32 drawn from above, every used pin ringed and labelled with its wire
+   COLOUR white / night #0e1116, ink; red heating, blue stirring, amber pH, green link
+   TYPE Figtree 800 titles, Figtree text
+   LAYOUT title and key across the top, board full width, then the wiring table, then the ground diagram */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#101418,#e9edf2);--mute:light-dark(#5b6470,#9aa3ae);--rule:light-dark(#dfe3e8,#262c35);--panel:light-dark(#f4f6f8,#161b22);--heat:light-dark(#d01f18,#ff5d52);--stir:light-dark(#0a5cff,#6b9dff);--ph:light-dark(#a36800,#ffb400);--link:light-dark(#00874c,#2fd08a);--pwr:var(--ink)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:800;font-size:24px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:17px}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;padding:0;list-style:none}
+.key li{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.board{overflow-x:auto;margin-top:8px}
+.board svg{display:block;width:100%;min-width:760px;height:auto}
+.board text{font-family:Figtree,system-ui,sans-serif}
+figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
+td.pin{font-weight:800;white-space:nowrap}
+td.gp{white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+code{font-size:14px;overflow-wrap:anywhere}
+tr.grp td{border-bottom:0;padding-top:20px;font-weight:800;font-size:17px}
+.grp span{display:inline-flex;align-items:center;gap:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+.gnd svg{display:block;width:100%;height:auto}
+.note{background:var(--panel);border-radius:10px;padding:16px 18px}
+.note ul{margin:0;padding-left:20px}
+.note li{margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.chips span{border:1px solid var(--rule);border-radius:6px;padding:2px 8px;font-weight:600;font-size:14px}
+.src{color:var(--mute);font-size:14px}
+.subs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:16px}
+.card{background:var(--panel);border-radius:12px;padding:20px 22px}
+.card h3{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;margin:0 0 6px}
+.card h4{font-size:16px;font-weight:600;margin:18px 0 4px}
+.dg{display:block;width:100%;height:auto;margin:6px 0 4px}
+.dg text{font-family:Figtree,system-ui,sans-serif}
+.card ol{margin:6px 0 0;padding-left:22px}
+.card li{margin-bottom:4px}
+.card .warn{color:var(--mute);font-size:14px;margin:10px 0 0}
+@media(max-width:900px){.subs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);flex:none;width:6.5em;color:var(--mute);font-weight:400}.stack tr.grp td::before{content:none}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Wiring the Nano ESP32 controller</h1>
+<p class="lead">Thirteen pins are in use: three for heating, two for stirring, three for pH and the pumps, two for the link to the bridge, and three for power and ground. The pin names below are the labels printed on the board.</p>
+<ul class="key">
+<li><span class="dot" style="background:var(--heat)"></span>Heating</li>
+<li><span class="dot" style="background:var(--stir)"></span>Stirring</li>
+<li><span class="dot" style="background:var(--ph)"></span>pH and pumps</li>
+<li><span class="dot" style="background:var(--link)"></span>Link to bridge</li>
+<li><span class="dot" style="background:var(--pwr)"></span>Power and ground</li>
+</ul>
+</div>
+</header>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<figure class="board" style="margin:0">
+<svg id="nano" viewBox="0 0 1080 560" role="img" aria-label="Top view of the Arduino Nano ESP32 with the USB-C port on the left. Used pins are ringed in their subsystem colour and labelled with what they connect to."></svg>
+</figure>
+<figcaption>Board seen from above, USB-C on the left. Ringed pins are in use; the rest are free. Check each label against the silkscreen on your board before soldering.</figcaption>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>How each subsystem is wired</h2>
+<p>Each diagram shows the Nano's pins as coloured tags on the left and the parts they drive on the right. Thick red lines carry heater current. Work down the numbered list under each diagram, ticking off one wire at a time.</p>
+<div class="subs">
+
+<article class="card">
+<h3><span class="dot" style="background:var(--heat)"></span>Heating</h3>
+<p>The Nano switches the heater's ground side through a logic-level MOSFET, and reads the water temperature from a thermistor divider.</p>
+<h4>Heater power stage</h4>
+<svg class="dg" id="dHeat" viewBox="0 0 600 340" role="img" aria-label="Heater circuit: +12 V to the heater, heater to the MOSFET drain, source to the supply's negative terminal; D6 drives the gate through 100 ohms with a 10 k pull-down."></svg>
+<ol>
+<li>12 V supply + to one end of the heater.</li>
+<li>Other end of the heater to the MOSFET drain (D).</li>
+<li>MOSFET source (S) to the 12 V supply's negative terminal, with a thick, short wire. This is the star point.</li>
+<li>D6 through a 100 &Omega; resistor to the MOSFET gate (G).</li>
+<li>10 k&Omega; from the gate to GND, so the heater stays off while the Nano boots.</li>
+<li>One wire from a Nano GND pin to the star point. No other ground connection to the heater side.</li>
+</ol>
+<h4>Thermistor</h4>
+<svg class="dg" id="dTherm" viewBox="0 0 600 300" role="img" aria-label="Thermistor divider: 3V3 through a 10 k resistor to A1, A1 through a 10 k NTC thermistor to GND, with an optional 100 nF capacitor from A1 to GND."></svg>
+<ol>
+<li>3V3 through the 10 k&Omega; fixed resistor to A1.</li>
+<li>A1 through the 10 k NTC thermistor to a Nano GND pin, not the heater's ground wire.</li>
+<li>Optional: a 100 nF capacitor from A1 to GND to steady the reading.</li>
+</ol>
+</article>
+
+<article class="card">
+<h3><span class="dot" style="background:var(--stir)"></span>Stirring</h3>
+<p>The motor runs from the 5 V USB rail, switched on its ground side by a MOSFET on D10. A hall sensor on D2 counts 70 pulses per turn of the output shaft.</p>
+<h4>Motor drive</h4>
+<svg class="dg" id="dStir" viewBox="0 0 600 340" role="img" aria-label="Stirrer circuit: VBUS 5 V to the motor, motor to the MOSFET drain, source to ground; flyback diode across the motor; 470 microfarad capacitor across the 5 V rail; D10 to the gate."></svg>
+<ol>
+<li>VBUS (5 V) to the motor's + terminal.</li>
+<li>Motor's &minus; terminal to the MOSFET drain (D).</li>
+<li>Flyback diode across the motor, its stripe (cathode) to the 5 V side.</li>
+<li>MOSFET source (S) to GND.</li>
+<li>D10 to the MOSFET gate (G). A 100 &Omega; series resistor and a 10 k&Omega; pull-down, as on the heater, are recommended.</li>
+<li>470 &micro;F capacitor across 5 V and GND, its + leg to 5 V.</li>
+</ol>
+<h4>Hall sensor</h4>
+<svg class="dg" id="dHall" viewBox="0 0 600 160" role="img" aria-label="Hall sensor: VCC to 3V3, output to D2, GND to GND."></svg>
+<ol>
+<li>Sensor VCC to 3V3 (or to 5 V if the sensor needs it).</li>
+<li>Sensor output to D2. It is open collector, so the Nano's internal pull-up keeps D2 at 3.3 V.</li>
+<li>Sensor GND to GND.</li>
+</ol>
+</article>
+
+<article class="card">
+<h3><span class="dot" style="background:var(--ph)"></span>pH and pumps</h3>
+<p>The SEN0161 board turns the probe's tiny signal into a voltage on A0. Two pumps dose acid (D9) and alkali (D8) in 500 ms bursts.</p>
+<h4>pH probe board</h4>
+<svg class="dg" id="dPh" viewBox="0 0 600 200" role="img" aria-label="pH board: VCC to VBUS 5 V, GND to GND, signal to A0, probe plugged into the board."></svg>
+<ol>
+<li>Board VCC to VBUS (5 V).</li>
+<li>Board GND to a Nano GND pin.</li>
+<li>Board signal to A0. Measure it first with the Nano unplugged: it must stay under 3.3 V.</li>
+<li>Probe into the board's BNC socket.</li>
+</ol>
+<h4>Each pump (same for both)</h4>
+<svg class="dg" id="dPump" viewBox="0 0 600 340" role="img" aria-label="Pump circuit: pump supply + to the pump, pump to the driver output, driver input from D9 or D8, driver ground to ground, flyback diode across the pump."></svg>
+<ol>
+<li>Pump supply + to the pump's + terminal.</li>
+<li>Pump's &minus; terminal to the driver's output.</li>
+<li>D9 to the acid pump's driver input; D8 to the alkali pump's driver input.</li>
+<li>Driver GND to the pump supply's &minus; and to a Nano GND pin.</li>
+<li>Flyback diode across each pump, stripe to +, unless the driver module has one built in.</li>
+</ol>
+<p class="warn">The pump driver and supply voltage are not recorded in the repo. Match the pin names to your driver module and check the pump's rated voltage.</p>
+</article>
+
+<article class="card">
+<h3><span class="dot" style="background:var(--link)"></span>Link to the bridge</h3>
+<p>Two signal wires and a ground carry commands and telemetry at 115200 baud. Each board's transmit pin goes to the other's receive pin.</p>
+<svg class="dg" id="dLink" viewBox="0 0 600 200" role="img" aria-label="UART link: controller RX0 to bridge TX1, controller TX1 to bridge RX0, GND to GND."></svg>
+<ol>
+<li>Controller RX0 to bridge TX1.</li>
+<li>Controller TX1 to bridge RX0.</li>
+<li>Controller GND to bridge GND.</li>
+<li>Keep the three wires short, under about 20 cm, and away from the motor and heater wires.</li>
+</ol>
+<p class="warn">Both boards are 3.3 V, so no level shifter is needed. If the controller stops seeing frames, swap RX and TX first.</p>
+</article>
+
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Every wire, pin by pin</h2>
+<p>Firmware names are the constants in <code>comms_subsystem/firmware/nano_side.ino</code>. Change a pin there if the wiring has to differ.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Pin</th><th>GPIO</th><th>Connects to</th><th>Firmware name</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap cols">
+<div class="gnd">
+<h2>Keep the heater current off the sensor ground</h2>
+<p>The heater pulls about 4 A. Where that current shares a wire with the sensors it lifts their ground by about 80 mV, which reads about 2 &deg;C low on the thermistor and about 1 pH out on the probe.</p>
+<svg viewBox="0 0 1000 330" role="img" aria-label="Ground wiring: the heater current loop returns straight to the 12 V supply's negative terminal; the Nano joins that point with one wire, and the sensors and bridge connect to the Nano's GND pins.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke-linejoin="round">
+<path d="M170 55H250M390 55H450" stroke="var(--heat)" stroke-width="6"/>
+<path d="M525 80V140H214" stroke="var(--heat)" stroke-width="6"/>
+<path d="M170 110H200V132" stroke="var(--heat)" stroke-width="6"/>
+<path d="M700 170V55H605" stroke="var(--heat)" stroke-width="2" style="color:var(--heat)" marker-end="url(#ah)"/>
+<path d="M610 230H200V150" stroke="var(--ink)" stroke-width="3"/>
+<path d="M545 290H610" stroke="var(--ink)" stroke-width="3"/>
+<path d="M810 240H860" stroke="var(--ink)" stroke-width="3"/>
+</g>
+<g stroke="var(--ink)" stroke-width="2" fill="var(--panel)">
+<rect x="20" y="30" width="150" height="100" rx="8"/>
+<rect x="250" y="30" width="140" height="50" rx="8"/>
+<rect x="450" y="30" width="150" height="50" rx="8"/>
+<rect x="610" y="170" width="200" height="140" rx="8"/>
+<rect x="315" y="265" width="230" height="50" rx="8"/>
+<rect x="860" y="215" width="120" height="50" rx="8"/>
+</g>
+<circle cx="200" cy="140" r="10" fill="var(--heat)"/>
+<g fill="var(--ink)" font-size="15" font-weight="600" font-family="Figtree,system-ui,sans-serif">
+<text x="95" y="76" text-anchor="middle">12 V supply</text>
+<text x="150" y="60" text-anchor="end">+</text><text x="150" y="115" text-anchor="end">&minus;</text>
+<text x="320" y="61" text-anchor="middle">Heater 3 &Omega;</text>
+<text x="525" y="61" text-anchor="middle">IRLB8748</text>
+<text x="710" y="200" text-anchor="middle">Nano ESP32</text>
+<text x="622" y="236">GND</text><text x="622" y="295">GND</text><text x="798" y="246" text-anchor="end">GND</text>
+<text x="430" y="295" text-anchor="middle">Thermistor + pH GND</text>
+<text x="920" y="246" text-anchor="middle">Bridge</text>
+</g>
+<g font-size="14" font-family="Figtree,system-ui,sans-serif">
+<text x="420" y="160" fill="var(--heat)" text-anchor="middle">4 A loop: its own wires, back to supply &minus;</text>
+<text x="215" y="172" fill="var(--heat)">star point</text>
+<text x="712" y="110" fill="var(--heat)">D6 &rarr; 100 &Omega; &rarr; gate</text>
+<text x="405" y="222" fill="var(--ink)" text-anchor="middle">one wire from Nano GND to the star point</text>
+</g>
+</svg>
+</div>
+<div class="note">
+<h2>Before you power it</h2>
+<ul>
+<li>Measure the pH board's output with the Nano unplugged. It must stay under 3.3 V; expect about 1.4 to 2.5 V.</li>
+<li>Fit a 10 k&Omega; pull-down from the heater gate to GND so the heater stays off while the Nano boots.</li>
+<li>Put a flyback diode across the stirrer motor, and a 470 &micro;F capacitor across the 5 V rail.</li>
+<li>Every pin on this board is 3.3 V only. Nothing above 3.3 V may reach a signal pin.</li>
+<li>The link wires cross: Nano RX0 to bridge TX1, Nano TX1 to bridge RX0, plus a shared GND.</li>
+</ul>
+<h2 style="margin-top:18px">Free pins</h2>
+<div class="chips"><span>D3</span><span>D4</span><span>D5</span><span>D7</span><span>D11</span><span>D12</span><span>D13</span><span>A3</span><span>A4</span><span>A5</span><span>A6</span><span>A7</span></div>
+<p style="margin:0">Avoid A2, B0 and B1: they set the chip's boot mode and can stop it starting.</p>
+</div>
+</div>
+</section>
+
+<footer class="band" style="padding-top:0">
+<div class="wrap src">Pin use from <code>nano_side.ino</code> and <code>PIN-ALLOCATION.md</code>, 9 Dec 2026. Header order and GPIO numbers from Arduino's Nano ESP32 (ABX00083) pinout. The team measured the link pins as GPIO0 and GPIO1 on these boards; see <code>PROTOCOL.md</code> section 2.</div>
+</footer>
+
+<script>
+{
+const top=['D12','D11','D10','D9','D8','D7','D6','D5','D4','D3','D2','GND','RST','RX0','TX1'];
+const bot=['D13','3V3','B0','A0','A1','A2','A3','A4','A5','A6','A7','VBUS','B1','GND','VIN'];
+const use={
+'top:D10':['stir','Stirrer MOSFET gate'],
+'top:D9':['ph','Acid pump driver'],
+'top:D8':['ph','Alkali pump driver'],
+'top:D6':['heat','Heater gate, via 100 Ω'],
+'top:D2':['stir','Hall sensor output'],
+'top:GND':['pwr','GND: link + sensors'],
+'top:RX0':['link','Bridge TX1'],
+'top:TX1':['link','Bridge RX0'],
+'bot:3V3':['heat','Thermistor divider top'],
+'bot:A0':['ph','pH board signal'],
+'bot:A1':['heat','Thermistor junction'],
+'bot:VBUS':['pwr','5 V: pH board, motor'],
+'bot:GND':['pwr','GND: star point wire']
+};
+const s=document.getElementById('nano');
+const x0=200,pitch=52,yT=212,yB=348;
+const col=k=>`var(--${k})`;
+let g='';
+g+=`<rect x="140" y="182" width="840" height="196" rx="14" fill="#0a6d73"/>`;
+g+=`<rect x="140" y="182" width="840" height="196" rx="14" fill="none" stroke="#06464a" stroke-width="3"/>`;
+g+=`<rect x="104" y="250" width="56" height="60" rx="10" fill="#b9c0c7" stroke="#7d868f" stroke-width="2"/>`;
+g+=`<rect x="114" y="266" width="30" height="28" rx="6" fill="#59626b"/>`;
+g+=`<rect x="470" y="252" width="230" height="56" rx="4" fill="#cfd4d9" stroke="#8f979f"/>`;
+g+=`<text x="585" y="286" font-size="14" fill="#2a3138" text-anchor="middle" font-weight="800">ESP32-S3</text>`;
+g+=`<text x="900" y="287" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="800">Nano ESP32</text>`;
+const row=(pins,y,side)=>{
+pins.forEach((p,i)=>{
+const x=x0+i*pitch,u=use[side+':'+p];
+if(u)g+=`<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="${col(u[0])}" stroke-width="5"/>`;
+g+=`<circle cx="${x}" cy="${y}" r="9" fill="#d9a441"/><circle cx="${x}" cy="${y}" r="3.5" fill="#0a6d73"/>`;
+const ly=side==='top'?y+28:y-20;
+g+=`<text x="${x}" y="${ly}" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="${u?800:400}">${p}</text>`;
+if(u){
+if(side==='top'){
+g+=`<line x1="${x}" y1="${y-17}" x2="${x}" y2="${y-40}" stroke="${col(u[0])}" stroke-width="2"/>`;
+g+=`<text transform="translate(${x+3} ${y-46}) rotate(-40)" font-size="14" font-weight="600" fill="${col(u[0])}">${u[1]}</text>`;
+}else{
+g+=`<line x1="${x}" y1="${y+17}" x2="${x}" y2="${y+40}" stroke="${col(u[0])}" stroke-width="2"/>`;
+g+=`<text transform="translate(${x+3} ${y+52}) rotate(40)" font-size="14" font-weight="600" fill="${col(u[0])}">${u[1]}</text>`;
+}}
+});
+};
+row(top,yT,'top');row(bot,yB,'bot');
+s.innerHTML=g;
+
+const K={heat:'var(--heat)',stir:'var(--stir)',ph:'var(--ph)',link:'var(--link)',ink:'var(--ink)',mute:'var(--mute)'};
+const Wr=(p,c,w=2.5,d='')=>`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${d?` stroke-dasharray="${d}"`:''}/>`;
+const J=(x,y,c,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const Tx=(x,y,t,c=K.ink,a='start',f=14,w=600)=>`<text x="${x}" y="${y}" fill="${c}" font-size="${f}" font-weight="${w}" text-anchor="${a}">${t}</text>`;
+const tw=t=>Math.round(t.length*8.4+20);
+const Tag=(x,y,t,c)=>`<rect x="${x}" y="${y-14}" width="${tw(t)}" height="28" rx="14" fill="${c}"/>`+Tx(x+tw(t)/2,y+5,t,'var(--bg)','middle',14,800);
+const RV=(x,y1,y2,lab,c=K.ink)=>{const a=y1+12,b=y2-12,n=6,h=(b-a)/n;let p=`${x},${y1} ${x},${a}`;for(let i=0;i<n;i++)p+=` ${x+(i%2?-9:9)},${(a+h*(i+.5)).toFixed(1)}`;p+=` ${x},${b} ${x},${y2}`;return Wr(p,c)+Tx(x+18,(y1+y2)/2+5,lab);};
+const RH=(x1,x2,y,lab,c=K.ink)=>{const a=x1+12,b=x2-12,n=6,h=(b-a)/n;let p=`${x1},${y} ${a},${y}`;for(let i=0;i<n;i++)p+=` ${(a+h*(i+.5)).toFixed(1)},${y+(i%2?-9:9)}`;p+=` ${b},${y} ${x2},${y}`;return Wr(p,c)+Tx((x1+x2)/2,y-16,lab,K.ink,'middle');};
+const NTC=(x,y1,y2,lab)=>{const m=(y1+y2)/2;return RV(x,y1,y2,lab)+Wr(`${x-18},${m+18} ${x+18},${m-18} ${x+26},${m-18}`,K.ink,2);};
+const Gnd=(x,y)=>Wr(`${x-14},${y} ${x+14},${y}`,K.ink)+Wr(`${x-9},${y+6} ${x+9},${y+6}`,K.ink)+Wr(`${x-4},${y+12} ${x+4},${y+12}`,K.ink);
+const CapV=(x,y1,y2,lab,dash)=>{const m=(y1+y2)/2,d=dash?'5 5':'';return Wr(`${x},${y1} ${x},${m-6}`,K.ink,2.5,d)+Wr(`${x-16},${m-6} ${x+16},${m-6}`,K.ink,3.5)+Wr(`${x-16},${m+6} ${x+16},${m+6}`,K.ink,3.5)+Wr(`${x},${m+6} ${x},${y2}`,K.ink,2.5,d)+Tx(x+24,m+5,lab);};
+const DiodeV=(x,y1,y2)=>{const m=(y1+y2)/2;return Wr(`${x},${y1} ${x},${y2}`,K.ink)+`<polygon points="${x-11},${m+8} ${x+11},${m+8} ${x},${m-8}" fill="var(--ink)"/>`+Wr(`${x-12},${m-9} ${x+12},${m-9}`,K.ink,3);};
+const Fet=(x,y,name)=>Wr(`${x},${y+40} ${x+30},${y+40}`,K.ink)+Wr(`${x+30},${y+22} ${x+30},${y+58}`,K.ink,3)+Wr(`${x+40},${y+15} ${x+40},${y+65}`,K.ink,3)+Wr(`${x+40},${y+22} ${x+60},${y+22} ${x+60},${y}`,K.ink)+Wr(`${x+40},${y+58} ${x+60},${y+58} ${x+60},${y+80}`,K.ink)+Tx(x+8,y+34,'G',K.mute,'start',12)+Tx(x+68,y+18,'D',K.mute,'start',12)+Tx(x+68,y+72,'S',K.mute,'start',12)+Tx(x+90,y+45,name);
+const Load=(x,y,w,h,l1,l2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`+Tx(x+w/2,y+h/2+(l2?-3:5),l1,K.ink,'middle',14,800)+(l2?Tx(x+w/2,y+h/2+15,l2,K.mute,'middle',12,400):'');
+const Mot=(cx,cy,l)=>`<circle cx="${cx}" cy="${cy}" r="30" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>`+Tx(cx,cy+7,l,K.ink,'middle',20,800);
+const Mod=(x,y,w,h,title,pins,side='left')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`+Tx(x+w/2,y-8,title,K.ink,'middle',14,800)+pins.map(([py,l])=>side==='left'?Tx(x+10,py+5,l,K.mute,'start',13):Tx(x+w-10,py+5,l,K.mute,'end',13)).join('');
+const put=(id,g)=>{const e=document.getElementById(id);if(e)e.innerHTML=g;};
+
+put('dHeat',
+Wr('141,40 330,40 330,60',K.heat,5)+Tx(235,28,'about 4 A when on',K.heat,'middle',13)+Tag(20,40,'+12 V supply',K.heat)+
+Load(290,60,80,80,'Heater','3 \u03a9, 30 W')+Wr('330,140 330,170',K.heat,5)+
+Fet(270,170,'IRLB8748')+
+Wr('57,210 70,210',K.heat)+RH(70,150,210,'100 \u03a9',K.heat)+Wr('150,210 270,210',K.heat)+J(190,210,K.heat)+Tag(20,210,'D6',K.heat)+
+RV(190,210,300,'10 k\u03a9')+
+Wr('65,300 330,300',K.ink)+J(190,300,K.ink)+Tag(20,300,'GND','var(--ink)')+
+Wr('330,250 330,300 420,300',K.heat,5)+J(330,300,K.heat,8)+Tx(345,286,'star point',K.heat,'start',13)+Tag(420,300,'Supply \u2212',K.heat)+
+Tx(150,328,'one wire from the Nano',K.mute,'middle',12,400));
+
+put('dTherm',
+Tag(20,40,'3V3',K.heat)+Wr('65,40 300,40 300,60',K.heat)+RV(300,60,140,'10 k\u03a9 fixed')+
+Wr('300,140 300,160',K.ink)+Tag(20,150,'A1',K.heat)+Wr('57,150 300,150',K.heat)+J(300,150,K.heat)+
+NTC(300,160,240,'10 k NTC')+Wr('300,240 300,262',K.ink)+Gnd(300,262)+Tx(320,290,'Nano GND pin',K.mute,'start',13,400)+
+Wr('300,150 430,150',K.ink,2.5,'5 5')+J(430,150,K.ink,4)+CapV(430,150,262,'100 nF, optional',true)+Gnd(430,262));
+
+put('dStir',
+Tag(20,40,'VBUS 5 V','var(--ink)')+Wr('107,40 520,40',K.ink,3)+
+Wr('300,40 300,70',K.ink)+Mot(300,100,'M')+Tx(255,105,'Motor',K.ink,'end')+Wr('300,130 300,170',K.ink)+
+Wr('300,55 400,55 400,70',K.ink)+DiodeV(400,70,130)+Wr('400,130 400,150 300,150',K.ink)+J(300,55,K.ink)+J(300,150,K.ink)+Tx(418,105,'Flyback diode')+
+J(300,40,K.ink)+J(520,40,K.ink)+CapV(520,40,300,'470 \u00b5F')+
+Fet(240,170,'MOSFET')+Tag(20,210,'D10',K.stir)+Wr('65,210 240,210',K.stir)+
+Wr('300,250 300,300',K.ink)+Tag(20,300,'GND','var(--ink)')+Wr('65,300 520,300',K.ink)+J(300,300,K.ink)+J(520,300,K.ink));
+
+put('dHall',
+Mod(330,30,200,110,'Hall sensor',[[55,'VCC'],[85,'OUT'],[115,'GND']])+
+Tag(20,55,'3V3',K.stir)+Wr('65,55 330,55',K.stir)+
+Tag(20,85,'D2',K.stir)+Wr('57,85 330,85',K.stir)+
+Tag(20,115,'GND','var(--ink)')+Wr('65,115 330,115',K.ink));
+
+put('dPh',
+Mod(300,40,200,110,'SEN0161 pH board',[[65,'VCC'],[95,'GND'],[125,'Signal']])+
+Tag(20,65,'VBUS 5 V','var(--ink)')+Wr('107,65 300,65',K.ink)+
+Tag(20,95,'GND','var(--ink)')+Wr('65,95 300,95',K.ink)+
+Tag(20,125,'A0',K.ph)+Wr('57,125 300,125',K.ph)+
+Wr('500,95 548,95 548,110',K.ink,3)+`<rect x="540" y="110" width="16" height="70" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`+Tx(530,194,'probe',K.mute,'end',13,400));
+
+put('dPump',
+Tag(20,40,'Pump supply +',K.ph)+Wr('149,40 300,40 300,70',K.ph,3.5)+
+Mot(300,100,'P')+Tx(255,105,'Pump',K.ink,'end')+Wr('300,130 300,170',K.ph,3.5)+
+Wr('300,55 400,55 400,70',K.ink)+DiodeV(400,70,130)+Wr('400,130 400,150 300,150',K.ink)+J(300,55,K.ink)+J(300,150,K.ink)+Tx(418,105,'Flyback diode')+
+`<rect x="230" y="170" width="140" height="80" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`+Tx(300,207,'Pump driver',K.ink,'middle',14,800)+Tx(300,225,'MOSFET or relay',K.mute,'middle',12,400)+
+Tx(238,188,'IN',K.mute,'start',12)+Tx(308,186,'OUT',K.mute,'start',12)+Tx(308,244,'GND',K.mute,'start',12)+
+Tag(20,190,'D9 / D8',K.ph)+Wr('99,190 230,190',K.ph)+
+Wr('300,250 300,300',K.ink)+Tag(20,300,'GND','var(--ink)')+Wr('65,300 420,300',K.ink)+J(300,300,K.ink)+Tag(420,300,'Pump supply \u2212',K.ph));
+
+put('dLink',
+`<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--link)"/></marker></defs>`+
+Mod(20,40,150,130,'Controller Nano',[[70,'RX0'],[110,'TX1'],[150,'GND']],'right')+
+Mod(430,40,150,130,'Bridge Nano',[[70,'TX1'],[110,'RX0'],[150,'GND']])+
+`<polyline points="430,70 172,70" fill="none" stroke="var(--link)" stroke-width="3" marker-end="url(#ar2)"/>`+Tx(300,60,'bridge to controller',K.link,'middle',13)+
+`<polyline points="170,110 428,110" fill="none" stroke="var(--link)" stroke-width="3" marker-end="url(#ar2)"/>`+Tx(300,100,'controller to bridge',K.link,'middle',13)+
+Wr('170,150 430,150',K.ink,3)+Tx(300,140,'common ground',K.ink,'middle',13));
+
+const groups=[
+['heat','Heating',[
+['D6','GPIO9','Gate of the IRLB8748 through a 100 Ω resistor; 10 kΩ from the gate to GND. Heater (3 Ω) between +12 V and the drain; source to the 12 V supply’s negative.','HEAT_PIN'],
+['A1','GPIO2','Junction of the divider: 10 kΩ from 3V3 to A1, 10 k NTC thermistor from A1 to GND.','THERM_PIN'],
+['3V3','–','Top of the thermistor divider (10 kΩ fixed resistor).','THERM_VCC = 3.30']]],
+['stir','Stirring',[
+['D10','GPIO21','Gate of the stirrer MOSFET (3.3 V logic-level). Motor from 5 V, flyback diode across it.','STIR_PWM_PIN'],
+['D2','GPIO5','Hall sensor output, open collector; the firmware turns on the internal pull-up.','STIR_HALL_PIN']]],
+['ph','pH and pumps',[
+['A0','GPIO1','SEN0161 board analog output. Board powered from 5 V, its GND to a Nano GND pin.','PH_PIN'],
+['D9','GPIO18','Acid pump driver input.','PH_ACID_PIN'],
+['D8','GPIO17','Alkali pump driver input. The pin table had proposed D5; confirm which is wired.','PH_ALKALI_PIN']]],
+['link','Link to bridge',[
+['RX0','D0','Bridge TX1.','LINK_RX'],
+['TX1','D1','Bridge RX0.','LINK_TX']]],
+['pwr','Power and ground',[
+['VBUS','–','5 V from USB: pH board and stirrer motor. 470 µF capacitor across it.','–'],
+['GND','–','Two pins. One carries a single wire to the star point at the 12 V supply’s negative; the other takes the sensor, pH board and bridge grounds.','–']]]
+];
+document.getElementById('rows').innerHTML=groups.map(([k,name,rs])=>
+`<tr class="grp"><td colspan="4"><span><span class="dot" style="background:${col(k)}"></span>${name}</span></td></tr>`+
+rs.map(r=>`<tr><td class="pin" data-l="Pin" style="color:${col(k)}">${r[0]}</td><td class="gp" data-l="GPIO">${r[1]}</td><td data-l="Connects to">${r[2]}</td><td data-l="Firmware"><code>${r[3]}</code></td></tr>`).join('')
+).join('');
+}
+</script>
+</body>
+</html>
