@@ -185,8 +185,11 @@ void  cloud_changed(bool /*up*/, unsigned long /*outageMs*/) { /* TODO: policy d
 
 // ------------------------------------------------------------------ stirring
 // Ported from physical_subsytem/stirring_control.ino (Nevir's sketch) on 7 Dec 2026, so the loop
-// runs inside the controller firmware instead of a sketch that talks text over USB. His constants,
-// his PI design; the only additions are the interval guard and the shared sensor/command hooks.
+// runs inside the controller firmware instead of a sketch that talks text over USB.
+// Re-synced 8 Dec 2026 with his Nano ESP32 rewrite: integer-only ISR behind a portMUX critical
+// section (float in an ISR is a coprocessor-exception risk on this core), a 7-pulse sliding window
+// instead of a per-interval inference, and 10-bit LEDC PWM at 20 kHz instead of 8-bit analogWrite.
+// His constants and his PI design; the additions are the interval guard and the shared hooks.
 // Pins per physical_subsytem/PIN-ALLOCATION.md: D10 = MOSFET gate, D2 = hall sensor.
 static const int STIR_PWM_PIN  = 10;   // printed D10, GPIO21
 static const int STIR_HALL_PIN = 2;    // printed D2,  GPIO5
@@ -221,39 +224,91 @@ static const unsigned long STIR_MIN_PULSE_US =
 static const unsigned long STIR_STALL_US = 100000;   // 0.1 s with no pulse -> 0 rpm
 static const unsigned long STIR_LOOP_US  = 10000;    // 10 ms PI period (100 Hz)
 
-static volatile unsigned long stirPrevPulseUs = 0;
-static volatile unsigned long stirLastPulseUs = 0;
-static volatile float         stirFreqHz      = 0.0f;
+// PWM: 20 kHz, 10-bit (0..1023) on the LEDC peripheral, as in Nevir's Nano ESP32 rewrite. 8-bit
+// analogWrite ran at an audible ~1 kHz and quantised the loop to ~5 rpm per step.
+static const uint32_t STIR_PWM_FREQ_HZ = 20000;
+static const uint8_t  STIR_PWM_BITS    = 10;
+static const int      STIR_PWM_MAX     = (1 << STIR_PWM_BITS) - 1;   // 1023
+static const uint8_t  STIR_PWM_CHANNEL = 0;   // only consulted by core 2.x
+
+// 7 pulses = one motor-shaft revolution ahead of the 10:1 gearbox, so the window averages over a
+// whole shaft turn instead of inferring speed from a single interval.
+static const uint8_t STIR_AVG_WINDOW = 7;
+
+// Shared with the ISR. Integer-only behind stirMux: floating point inside an ISR is a
+// coprocessor-exception risk on this core, which is why Nevir's rewrite moved it all to integers.
+static portMUX_TYPE   stirMux = portMUX_INITIALIZER_UNLOCKED;
+static volatile unsigned long stirPulseTimesUs[STIR_AVG_WINDOW + 1] = {0};
+static volatile uint8_t       stirValidIntervals = 0;   // 0..STIR_AVG_WINDOW
+static volatile bool          stirHasFirstPulse  = false;
+static volatile unsigned long stirLastPulseUs    = 0;
+static volatile unsigned long stirWindowUs       = 0;
 
 static float         stirTargetRpm   = 0.0f;
 static float         stirMeasuredRpm = 0.0f;
 static float         stirIntegral    = 0.0f;
 static unsigned long stirLastLoopUs  = 0;
 
+// Duty write that works on both core 2.x and 3.x: 3.x keys ledcWrite on the pin, 2.x on the channel.
+static void stirWritePwm(int duty)
+{
+    duty = constrain(duty, 0, STIR_PWM_MAX);
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+    ledcWrite(STIR_PWM_PIN, (uint32_t)duty);
+#else
+    ledcWrite(STIR_PWM_CHANNEL, (uint32_t)duty);
+#endif
+}
+
 static void stirPulseIsr()
 {
     const unsigned long nowUs = micros();
-    const unsigned long dtUs  = nowUs - stirPrevPulseUs;
-    if (dtUs <= STIR_MIN_PULSE_US) return;
-    stirFreqHz      = 0.75f * stirFreqHz + 0.25f * (1000000.0f / (float)dtUs);
-    stirPrevPulseUs = nowUs;
-    stirLastPulseUs = nowUs;
+
+    portENTER_CRITICAL_ISR(&stirMux);
+    if (!stirHasFirstPulse) {
+        stirPulseTimesUs[0] = nowUs;
+        stirLastPulseUs     = nowUs;
+        stirHasFirstPulse   = true;
+        stirValidIntervals  = 0;
+        stirWindowUs        = 0;
+    } else {
+        const unsigned long dtUs = nowUs - stirPulseTimesUs[0];
+        if (dtUs > STIR_MIN_PULSE_US) {          // faster than the motor can turn = electrical noise
+            for (int i = STIR_AVG_WINDOW; i > 0; i--) stirPulseTimesUs[i] = stirPulseTimesUs[i - 1];
+            stirPulseTimesUs[0] = nowUs;
+            stirLastPulseUs     = nowUs;
+            if (stirValidIntervals < STIR_AVG_WINDOW) stirValidIntervals++;
+            stirWindowUs = stirPulseTimesUs[0] - stirPulseTimesUs[stirValidIntervals];
+        }
+    }
+    portEXIT_CRITICAL_ISR(&stirMux);
 }
 
 static void stirUpdateMeasured(unsigned long nowUs)
 {
-    noInterrupts();
-    const unsigned long lastPulse = stirLastPulseUs;
-    const float         freq      = stirFreqHz;
-    interrupts();
+    unsigned long lastPulse, windowUs;
+    uint8_t       intervals;
+
+    portENTER_CRITICAL(&stirMux);
+    lastPulse  = stirLastPulseUs;
+    windowUs   = stirWindowUs;
+    intervals  = stirValidIntervals;
+    portEXIT_CRITICAL(&stirMux);
 
     if (nowUs - lastPulse > STIR_STALL_US) {
-        noInterrupts();
-        stirFreqHz = 0.0f;
-        interrupts();
+        portENTER_CRITICAL(&stirMux);
+        if (nowUs - stirLastPulseUs > STIR_STALL_US) {
+            stirHasFirstPulse  = false;
+            stirValidIntervals = 0;
+            stirWindowUs       = 0;
+        }
+        portEXIT_CRITICAL(&stirMux);
         stirMeasuredRpm = 0.0f;
+    } else if (intervals > 0 && windowUs > 0) {
+        const float freqHz = (1000000.0f * (float)intervals) / (float)windowUs;
+        stirMeasuredRpm    = freqHz * STIR_HZ_TO_RPM;
     } else {
-        stirMeasuredRpm = freq * STIR_HZ_TO_RPM;
+        stirMeasuredRpm = 0.0f;
     }
 }
 
@@ -271,7 +326,7 @@ void control_tick()
 
     if (stirTargetRpm <= 0.0f) {
         stirIntegral = 0.0f;
-        analogWrite(STIR_PWM_PIN, 0);
+        stirWritePwm(0);
         return;
     }
 
@@ -282,8 +337,8 @@ void control_tick()
     float volts = STIR_KP * error + stirIntegral;
     volts = constrain(volts, 0.0f, STIR_SUPPLY_V);
 
-    int duty = (int)((volts / STIR_SUPPLY_V) * 255.0f + 0.5f);
-    analogWrite(STIR_PWM_PIN, constrain(duty, 0, 255));
+    int duty = (int)(((volts / STIR_SUPPLY_V) * (float)STIR_PWM_MAX) + 0.5f);
+    stirWritePwm(duty);
 }
 
 
@@ -299,18 +354,34 @@ float sensors_rpm()                              { return stirMeasuredRpm; }
 
 void  control_begin()
 {
-    pinMode(STIR_PWM_PIN, OUTPUT);
-    analogWrite(STIR_PWM_PIN, 0);
-    stirLastLoopUs = micros();
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+    ledcAttach(STIR_PWM_PIN, STIR_PWM_FREQ_HZ, STIR_PWM_BITS);
+#else
+    ledcSetup(STIR_PWM_CHANNEL, STIR_PWM_FREQ_HZ, STIR_PWM_BITS);
+    ledcAttachPin(STIR_PWM_PIN, STIR_PWM_CHANNEL);
+#endif
+    stirWritePwm(0);
+
+    const unsigned long nowUs = micros();
+    portENTER_CRITICAL(&stirMux);
+    stirLastPulseUs   = nowUs;
+    stirHasFirstPulse = false;
+    stirValidIntervals = 0;
+    stirWindowUs      = 0;
+    portEXIT_CRITICAL(&stirMux);
+
+    stirLastLoopUs = nowUs;
 }
 void  control_allOff()
 {
     stirTargetRpm = 0.0f;
     stirIntegral  = 0.0f;
-    noInterrupts();
-    stirFreqHz = 0.0f;
-    interrupts();
-    analogWrite(STIR_PWM_PIN, 0);
+    portENTER_CRITICAL(&stirMux);
+    stirHasFirstPulse  = false;
+    stirValidIntervals = 0;
+    stirWindowUs       = 0;
+    portEXIT_CRITICAL(&stirMux);
+    stirWritePwm(0);
     // Heater output is not assigned yet (no heater code is committed and no pin is allocated):
     // drive it LOW here once Leonardo/David name the pin, in the same place, so the failsafe
     // keeps de-energising both actuators.
