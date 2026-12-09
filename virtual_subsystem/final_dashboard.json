@@ -1,0 +1,1620 @@
+[
+    {
+        "id": "f78b7ed116074fc3",
+        "type": "tab",
+        "label": "CSEEE02 — Bioreactor dashboard",
+        "disabled": false,
+        "info": "DEMO at startup; LIVE sends confirmed setpoints when MQTT is connected. pH uses ph_cal (3–7), feedback ph_sp. Verify controller treats ph_cal as a process target before connecting actuators: the previously checked firmware uses it for calibration.",
+        "env": []
+    },
+    {
+        "id": "31c1f2ac95464f4f",
+        "type": "ui-base",
+        "name": "CSEEE02 Dashboard",
+        "path": "/cseee02",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "13ee426651f3455d",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#21222c",
+            "primary": "#bd93f9",
+            "bgPage": "#282a36",
+            "groupBg": "#343746",
+            "groupOutline": "#44475a"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "36cd74e91b504be5",
+        "type": "ui-page",
+        "name": "Bioreactor Dashboard",
+        "ui": "31c1f2ac95464f4f",
+        "path": "/bioreactor",
+        "icon": "flask-outline",
+        "layout": "grid",
+        "theme": "13ee426651f3455d",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "9478fead19974c83",
+        "type": "ui-group",
+        "name": "Heating",
+        "page": "36cd74e91b504be5",
+        "width": "4",
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "44455fec965c42c3",
+        "type": "ui-group",
+        "name": "Stirring",
+        "page": "36cd74e91b504be5",
+        "width": "4",
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "1a82ffc2e0364ca5",
+        "type": "ui-group",
+        "name": "pH",
+        "page": "36cd74e91b504be5",
+        "width": "4",
+        "height": 1,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "b2195615819d4ae5",
+        "type": "tls-config",
+        "name": "CSEEE02 • TLS verified",
+        "cert": "",
+        "key": "",
+        "ca": "",
+        "certname": "",
+        "keyname": "",
+        "caname": "",
+        "servername": "sf6fce64.ala.eu-central-1.emqxsl.com",
+        "verifyservercert": true,
+        "alpnprotocol": ""
+    },
+    {
+        "id": "9a49dbc332424657",
+        "type": "mqtt-broker",
+        "name": "MQTT Server",
+        "broker": "sf6fce64.ala.eu-central-1.emqxsl.com",
+        "port": "8883",
+        "tls": "b2195615819d4ae5",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": "4",
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "b67edd6ae91fb20b",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.37.0"
+        }
+    },
+    {
+        "id": "74868707d6a74d8f",
+        "type": "ui-number-input",
+        "z": "f78b7ed116074fc3",
+        "group": "9478fead19974c83",
+        "name": "",
+        "label": "Temperature target (°C)",
+        "order": 1,
+        "width": "4",
+        "height": 1,
+        "topic": "topic",
+        "topicType": "msg",
+        "min": "25",
+        "max": "35",
+        "step": "0.1",
+        "tooltip": "",
+        "delay": 300,
+        "passthru": false,
+        "sendOnDelay": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "icon": "",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "spinner": "default",
+        "x": 150,
+        "y": 320,
+        "wires": [
+            [
+                "814563392d8944f1"
+            ]
+        ]
+    },
+    {
+        "id": "dbec82780437497a",
+        "type": "ui-number-input",
+        "z": "f78b7ed116074fc3",
+        "group": "44455fec965c42c3",
+        "name": "",
+        "label": "Stirring target (RPM)",
+        "order": 1,
+        "width": "4",
+        "height": 1,
+        "topic": "topic",
+        "topicType": "msg",
+        "min": "500",
+        "max": "1500",
+        "step": "1",
+        "tooltip": "",
+        "delay": 300,
+        "passthru": false,
+        "sendOnDelay": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "icon": "",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "spinner": "default",
+        "x": 150,
+        "y": 500,
+        "wires": [
+            [
+                "afb6d7825a704e1a"
+            ]
+        ]
+    },
+    {
+        "id": "b139100c862e4894",
+        "type": "ui-number-input",
+        "z": "f78b7ed116074fc3",
+        "group": "1a82ffc2e0364ca5",
+        "name": "",
+        "label": "pH target",
+        "order": 1,
+        "width": "4",
+        "height": 1,
+        "topic": "topic",
+        "topicType": "msg",
+        "min": "3",
+        "max": "7",
+        "step": "0.1",
+        "tooltip": "",
+        "delay": 300,
+        "passthru": false,
+        "sendOnDelay": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "icon": "",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "spinner": "default",
+        "x": 150,
+        "y": 680,
+        "wires": [
+            [
+                "64fcfbc928d6463a"
+            ]
+        ]
+    },
+    {
+        "id": "7f1ab92c3f5340c5",
+        "type": "ui-gauge",
+        "z": "f78b7ed116074fc3",
+        "name": "Measure heat",
+        "group": "9478fead19974c83",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 4,
+        "height": 4,
+        "gtype": "gauge-half",
+        "gstyle": "rounded",
+        "title": "Current temperature",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "°C",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#f87171",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "25",
+                "color": "#22d3a5",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "35",
+                "color": "#f87171",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": "0",
+        "max": "45",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "bioreactor-gauge",
+        "x": 1110,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "075e134cf24646cc",
+        "type": "ui-gauge",
+        "z": "f78b7ed116074fc3",
+        "name": "Measure stir",
+        "group": "44455fec965c42c3",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 4,
+        "height": 4,
+        "gtype": "gauge-half",
+        "gstyle": "rounded",
+        "title": "Current stirring speed",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "RPM",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#f87171",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "500",
+                "color": "#34d399",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "1500",
+                "color": "#f87171",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": "0",
+        "max": "1800",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "bioreactor-gauge",
+        "x": 1110,
+        "y": 500,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b93a2fe248724d49",
+        "type": "ui-gauge",
+        "z": "f78b7ed116074fc3",
+        "name": "Measure ph",
+        "group": "1a82ffc2e0364ca5",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 4,
+        "height": 4,
+        "gtype": "gauge-half",
+        "gstyle": "rounded",
+        "title": "Current pH",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "pH",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#f87171",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "3",
+                "color": "#34d399",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "7",
+                "color": "#f87171",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": "0",
+        "max": "14",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "bioreactor-gauge",
+        "x": 1110,
+        "y": 680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d9efbb8fe3ed449b",
+        "type": "ui-chart",
+        "z": "f78b7ed116074fc3",
+        "group": "9478fead19974c83",
+        "name": "History heat",
+        "label": "Temperature History",
+        "order": 4,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "{HH}:{mm}:{ss}",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 1,
+        "showLegend": true,
+        "removeOlder": "10",
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "1200",
+        "colors": [
+            "#f87171",
+            "#9baec5",
+            "#fbbf24",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000"
+        ],
+        "textColor": [
+            "#e0e0e0"
+        ],
+        "textColorDefault": false,
+        "gridColor": [
+            "#515365"
+        ],
+        "gridColorDefault": false,
+        "width": 4,
+        "height": 5,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1110,
+        "y": 445,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ec2e9ac511254723",
+        "type": "ui-chart",
+        "z": "f78b7ed116074fc3",
+        "group": "44455fec965c42c3",
+        "name": "History stir",
+        "label": "Stirring History",
+        "order": 4,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "{HH}:{mm}:{ss}",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 1,
+        "showLegend": true,
+        "removeOlder": "10",
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "1200",
+        "colors": [
+            "#60a5fa",
+            "#9baec5",
+            "#fbbf24",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000"
+        ],
+        "textColor": [
+            "#e0e0e0"
+        ],
+        "textColorDefault": false,
+        "gridColor": [
+            "#515365"
+        ],
+        "gridColorDefault": false,
+        "width": 4,
+        "height": 5,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1110,
+        "y": 625,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6e63ab0daa404a1a",
+        "type": "ui-chart",
+        "z": "f78b7ed116074fc3",
+        "group": "1a82ffc2e0364ca5",
+        "name": "History ph",
+        "label": "pH History",
+        "order": 4,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "{HH}:{mm}:{ss}",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 1,
+        "showLegend": true,
+        "removeOlder": "10",
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "1200",
+        "colors": [
+            "#34d399",
+            "#9baec5",
+            "#fbbf24",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000"
+        ],
+        "textColor": [
+            "#e0e0e0"
+        ],
+        "textColorDefault": false,
+        "gridColor": [
+            "#515365"
+        ],
+        "gridColorDefault": false,
+        "width": 4,
+        "height": 5,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1110,
+        "y": 805,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "9cd0037cc6cc48a6",
+        "type": "ui-notification",
+        "z": "f78b7ed116074fc3",
+        "ui": "31c1f2ac95464f4f",
+        "position": "center center",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "25",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Cancel",
+        "allowConfirm": true,
+        "confirmText": "Confirm",
+        "showInput": false,
+        "inputType": "text",
+        "inputLabel": "",
+        "raw": false,
+        "className": "",
+        "name": "Confirm heat",
+        "x": 500,
+        "y": 320,
+        "wires": [
+            [
+                "03af25a4cd514a9e"
+            ]
+        ]
+    },
+    {
+        "id": "be58f7858a5d4721",
+        "type": "ui-notification",
+        "z": "f78b7ed116074fc3",
+        "ui": "31c1f2ac95464f4f",
+        "position": "center center",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "25",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Cancel",
+        "allowConfirm": true,
+        "confirmText": "Confirm",
+        "showInput": false,
+        "inputType": "text",
+        "inputLabel": "",
+        "raw": false,
+        "className": "",
+        "name": "Confirm stir",
+        "x": 500,
+        "y": 500,
+        "wires": [
+            [
+                "ec4902aad4f04702"
+            ]
+        ]
+    },
+    {
+        "id": "a22ff80e556f45d3",
+        "type": "ui-notification",
+        "z": "f78b7ed116074fc3",
+        "ui": "31c1f2ac95464f4f",
+        "position": "center center",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "25",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Cancel",
+        "allowConfirm": true,
+        "confirmText": "Confirm",
+        "showInput": false,
+        "inputType": "text",
+        "inputLabel": "",
+        "raw": false,
+        "className": "",
+        "name": "Confirm ph",
+        "x": 500,
+        "y": 680,
+        "wires": [
+            [
+                "d8d8247b5bf745f0"
+            ]
+        ]
+    },
+    {
+        "id": "814563392d8944f1",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "CHECK • temperature target",
+        "func": "const k='heat', mode=flow.get('mode')||'demo';\nconst old=mode==='demo'?(flow.get('target.'+k)??30):(flow.get('target.'+k)??null);\nconst restore={...msg,payload:old};\nconst raw=msg.payload;const v=(typeof raw==='number'||(typeof raw==='string'&&raw.trim()))?Number(raw):NaN;\nif(!Number.isFinite(v)||v<25||v>35||Math.abs(v-Number(v.toFixed(1)))>1e-8)return [null,restore];\nif(mode==='live'&&(k==='ph'||flow.get('mqttConnected')!==true||!flow.get('liveEnabled'))){node.warn('Live command unavailable: check MQTT and enable LIVE control');return [null,restore];}\nconst pending=flow.get('pending');if(pending&&Date.now()-pending.at<25000)return [null,restore];\nif(mode==='demo'&&v===old)return [null,restore];\nflow.set('pending',{key:k,value:v,old,mode,at:Date.now(),client:msg._client?.socketId??msg._client?.socketid??null});\nmsg.payload='Confirm '+k+' target: '+v+'?';return [msg,null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 320,
+        "y": 320,
+        "wires": [
+            [
+                "9cd0037cc6cc48a6"
+            ],
+            [
+                "74868707d6a74d8f"
+            ]
+        ]
+    },
+    {
+        "id": "03af25a4cd514a9e",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "CONFIRM / CANCEL • temperature",
+        "func": "const p=flow.get('pending');if(!p||p.key!=='heat'||!['confirm_clicked','dismiss_clicked','timeout'].includes(msg.payload))return null;\nconst client=msg._client?.socketId??msg._client?.socketid??null;if(p.client&&client!==p.client)return null;\nflow.set('pending',null);if(msg.payload==='confirm_clicked'&&!p.cancelled&&Date.now()-p.at<25000&&p.mode===flow.get('mode'))return [{...msg,payload:p.value},null];return [null,{...msg,payload:p.mode==='live'?(flow.get('target.'+p.key)??null):p.old}];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 690,
+        "y": 320,
+        "wires": [
+            [
+                "7541b0f85dc5453d"
+            ],
+            [
+                "74868707d6a74d8f"
+            ]
+        ]
+    },
+    {
+        "id": "7541b0f85dc5453d",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "APPLY • temperature target",
+        "func": "const k='heat',v=msg.payload;if(typeof v!=='number'||!Number.isFinite(v)||v<25||v>35||Math.abs(v-Number(v.toFixed(1)))>1e-8)return null;\nif(flow.get('mode')==='demo'){flow.set('target.'+k,v);return [{payload:v},null];}\nif(k==='ph')return null;\nreturn [null,{topic:'bioreactor/cseee02/cmd',payload:JSON.stringify({act:k,val:v}),qos:0,retain:false}];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 320,
+        "wires": [
+            [
+                "74868707d6a74d8f"
+            ],
+            [
+                "19d1d828d75b4091"
+            ]
+        ]
+    },
+    {
+        "id": "afb6d7825a704e1a",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "CHECK • stirring target",
+        "func": "const k='stir', mode=flow.get('mode')||'demo';\nconst old=mode==='demo'?(flow.get('target.'+k)??800):(flow.get('target.'+k)??null);\nconst restore={...msg,payload:old};\nconst raw=msg.payload;const v=(typeof raw==='number'||(typeof raw==='string'&&raw.trim()))?Number(raw):NaN;\nif(!Number.isFinite(v)||v<500||v>1500||Math.abs(v-Number(v.toFixed(0)))>1e-8)return [null,restore];\nif(mode==='live'&&(k==='ph'||flow.get('mqttConnected')!==true||!flow.get('liveEnabled'))){node.warn('Live command unavailable: check MQTT and enable LIVE control');return [null,restore];}\nconst pending=flow.get('pending');if(pending&&Date.now()-pending.at<25000)return [null,restore];\nif(mode==='demo'&&v===old)return [null,restore];\nflow.set('pending',{key:k,value:v,old,mode,at:Date.now(),client:msg._client?.socketId??msg._client?.socketid??null});\nmsg.payload='Confirm '+k+' target: '+v+'?';return [msg,null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 320,
+        "y": 500,
+        "wires": [
+            [
+                "be58f7858a5d4721"
+            ],
+            [
+                "dbec82780437497a"
+            ]
+        ]
+    },
+    {
+        "id": "ec4902aad4f04702",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "CONFIRM / CANCEL • stirring",
+        "func": "const p=flow.get('pending');if(!p||p.key!=='stir'||!['confirm_clicked','dismiss_clicked','timeout'].includes(msg.payload))return null;\nconst client=msg._client?.socketId??msg._client?.socketid??null;if(p.client&&client!==p.client)return null;\nflow.set('pending',null);if(msg.payload==='confirm_clicked'&&!p.cancelled&&Date.now()-p.at<25000&&p.mode===flow.get('mode'))return [{...msg,payload:p.value},null];return [null,{...msg,payload:p.mode==='live'?(flow.get('target.'+p.key)??null):p.old}];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 690,
+        "y": 500,
+        "wires": [
+            [
+                "3a29dc01abec4b0c"
+            ],
+            [
+                "dbec82780437497a"
+            ]
+        ]
+    },
+    {
+        "id": "3a29dc01abec4b0c",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "APPLY • stirring target",
+        "func": "const k='stir',v=msg.payload;if(typeof v!=='number'||!Number.isFinite(v)||v<500||v>1500||Math.abs(v-Number(v.toFixed(0)))>1e-8)return null;\nif(flow.get('mode')==='demo'){flow.set('target.'+k,v);return [{payload:v},null];}\nif(k==='ph')return null;\nreturn [null,{topic:'bioreactor/cseee02/cmd',payload:JSON.stringify({act:k,val:v}),qos:0,retain:false}];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 500,
+        "wires": [
+            [
+                "dbec82780437497a"
+            ],
+            [
+                "19d1d828d75b4091"
+            ]
+        ]
+    },
+    {
+        "id": "64fcfbc928d6463a",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "CHECK • pH target",
+        "func": "const k='ph', mode=flow.get('mode')||'demo';\nconst old=mode==='demo'?(flow.get('target.'+k)??5):(flow.get('target.'+k)??null);\nconst restore={...msg,payload:old};\nconst raw=msg.payload;const v=(typeof raw==='number'||(typeof raw==='string'&&raw.trim()))?Number(raw):NaN;\nif(!Number.isFinite(v)||v<3||v>7||Math.abs(v-Number(v.toFixed(1)))>1e-8)return [null,restore];\nif(mode==='live'&&(flow.get('mqttConnected')!==true||!flow.get('liveEnabled'))){node.warn('Live command unavailable: check MQTT and enable LIVE control');return [null,restore];}\nconst pending=flow.get('pending');if(pending&&Date.now()-pending.at<25000)return [null,restore];\nif(mode==='demo'&&v===old)return [null,restore];\nflow.set('pending',{key:k,value:v,old,mode,at:Date.now(),client:msg._client?.socketId??msg._client?.socketid??null});\nmsg.payload='Confirm '+k+' target: '+v+'?';return [msg,null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 320,
+        "y": 680,
+        "wires": [
+            [
+                "a22ff80e556f45d3"
+            ],
+            [
+                "b139100c862e4894"
+            ]
+        ]
+    },
+    {
+        "id": "d8d8247b5bf745f0",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "CONFIRM / CANCEL • pH",
+        "func": "const p=flow.get('pending');if(!p||p.key!=='ph'||!['confirm_clicked','dismiss_clicked','timeout'].includes(msg.payload))return null;\nconst client=msg._client?.socketId??msg._client?.socketid??null;if(p.client&&client!==p.client)return null;\nflow.set('pending',null);if(msg.payload==='confirm_clicked'&&!p.cancelled&&Date.now()-p.at<25000&&p.mode===flow.get('mode'))return [{...msg,payload:p.value},null];return [null,{...msg,payload:p.mode==='live'?(flow.get('target.'+p.key)??null):p.old}];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 690,
+        "y": 680,
+        "wires": [
+            [
+                "8a7a460e16de438b"
+            ],
+            [
+                "b139100c862e4894"
+            ]
+        ]
+    },
+    {
+        "id": "8a7a460e16de438b",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "APPLY • pH target",
+        "func": "const k='ph',v=msg.payload;if(typeof v!=='number'||!Number.isFinite(v)||v<3||v>7||Math.abs(v-Number(v.toFixed(1)))>1e-8)return null;\nif(flow.get('mode')==='demo'){flow.set('target.'+k,v);return [{payload:v},null];}\nif(flow.get('mode')==='live')return [null,{topic:'bioreactor/cseee02/cmd',payload:JSON.stringify({act:k,val:v}),qos:0,retain:false}];\nreturn null;",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 680,
+        "wires": [
+            [
+                "b139100c862e4894"
+            ],
+            [
+                "19d1d828d75b4091"
+            ]
+        ]
+    },
+    {
+        "id": "19d1d828d75b4091",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "LIVE • publish confirmed setpoints",
+        "func": "const mode=flow.get('mode');\nconst connected=flow.get('mqttConnected')===true;\nif(msg.payload==='DISARM'){\n    flow.set('liveEnabled',false);\n    const pending=flow.get('pending');\n    if(pending?.mode==='live'){pending.cancelled=true;flow.set('pending',pending);}\n    return null;\n}\nif(msg.payload==='ARM_LIVE'){\n    flow.set('liveEnabled',mode==='live'&&connected);\n    if(!flow.get('liveEnabled')) node.warn('Select LIVE and connect MQTT first');\n    return null;\n}\nlet p;\ntry { p=JSON.parse(msg.payload); } catch { return null; }\nif(!p||!['heat','stir','ph'].includes(p.act))return null;\nconst k=p.act,v=p.val;\nconst valid=typeof v==='number'&&Number.isFinite(v)&& (k==='heat' ? v>=25&&v<=35&&Math.abs(v-Number(v.toFixed(1)))<1e-8 : k==='stir' ? Number.isInteger(v)&&v>=500&&v<=1500 : v>=3&&v<=7&&Math.abs(v-Number(v.toFixed(1)))<1e-8);\nif(!valid||mode!=='live'||!connected||!flow.get('liveEnabled')){\n    const restore={payload:flow.get('target.'+k)??null};\n    node.warn('Command not published');\n    return [null,k==='heat'?restore:null,k==='stir'?restore:null,k==='ph'?restore:null];\n}\nflow.set('target.'+k,v);\nconst sent=flow.get('sentTargets')||{};\nsent[k]={value:v,at:Date.now()};flow.set('sentTargets',sent);\nconst notes=flow.get('commandNotes')||{};notes[k]='Submitted · awaiting feedback';flow.set('commandNotes',notes);\nconst out={topic:'bioreactor/cseee02/cmd',payload:JSON.stringify({act:k==='ph'?'ph_cal':k,val:v}),retain:false,qos:0};\nreturn [out,k==='heat'?{payload:v}:null,k==='stir'?{payload:v}:null,k==='ph'?{payload:v}:null];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1030,
+        "y": 580,
+        "wires": [
+            [
+                "bb3334a5f12b4eb3",
+                "fb5b1f5651934b5c"
+            ],
+            [
+                "74868707d6a74d8f"
+            ],
+            [
+                "dbec82780437497a"
+            ],
+            [
+                "b139100c862e4894"
+            ]
+        ]
+    },
+    {
+        "id": "fb5b1f5651934b5c",
+        "type": "debug",
+        "z": "f78b7ed116074fc3",
+        "name": "MQTT OUT • command handed to broker node",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1200,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "bb3334a5f12b4eb3",
+        "type": "mqtt out",
+        "z": "f78b7ed116074fc3",
+        "name": "EMQX → bioreactor/cseee02/cmd • retain OFF",
+        "topic": "bioreactor/cseee02/cmd",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9a49dbc332424657",
+        "x": 1510,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "1191a11dd943443b",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "MODE • select DEMO / LIVE (enables sending if MQTT connected)",
+        "func": "const m = String(msg.payload).toLowerCase();\n\nif (![\"demo\", \"live\"].includes(m)) {\n    return null;\n}\n\n// Set the operating mode\nflow.set(\"mode\", m);\n\n// Clear previous telemetry\nflow.set(\"lastAnyAt\", 0);\nflow.set(\"lastFullAt\", 0);\nflow.set(\"readings\", {});\nflow.set(\"reported\", {});\n\n// Reset command safety checks\nflow.set(\"liveEnabled\", m === \"live\" && flow.get(\"mqttConnected\") === true);\nflow.set(\"sentTargets\", {});\nflow.set(\"commandNotes\", {});\nflow.set(\"pending\", null);\n\n\n\n// Set default targets in DEMO mode.\n// Wait for real controller targets in LIVE mode.\nconst targets = m === \"demo\"\n    ? [30, 800, 5]\n    : [null, null, null];\n\n// Store the targets\n[\"heat\", \"stir\", \"ph\"].forEach((k, i) => {\n    flow.set(\"target.\" + k, targets[i]);\n});\n\n// Clear history graphs and update target inputs\nreturn [\n    { payload: [] },\n    { payload: [] },\n    { payload: [] },\n    ...targets.map(payload => ({ payload }))\n];",
+        "outputs": 6,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 850,
+        "y": 170,
+        "wires": [
+            [
+                "d9efbb8fe3ed449b"
+            ],
+            [
+                "ec2e9ac511254723"
+            ],
+            [
+                "6e63ab0daa404a1a"
+            ],
+            [
+                "74868707d6a74d8f"
+            ],
+            [
+                "dbec82780437497a"
+            ],
+            [
+                "b139100c862e4894"
+            ]
+        ]
+    },
+    {
+        "id": "dea6380e396c4c58",
+        "type": "inject",
+        "z": "f78b7ed116074fc3",
+        "name": "DEMO tick • 2 seconds",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "2",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "topic": "",
+        "payload": "0",
+        "payloadType": "num",
+        "x": 150,
+        "y": 1320,
+        "wires": [
+            [
+                "863fb5dbd31a4e76"
+            ]
+        ]
+    },
+    {
+        "id": "863fb5dbd31a4e76",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "SIMULATOR • 3 measurements (no MQTT publish)",
+        "func": "if(flow.get('mode')!=='demo')return null;\nconst t=Number(flow.get('target.heat')??30), r=Number(flow.get('target.stir')??800),p=Number(flow.get('target.ph')??5);\nlet x=context.get('demo')||{temp:20,rpm:0,ph:6.5};\nx.temp+=.13*(t-x.temp);x.rpm+=.25*(r-x.rpm);x.ph+=.1*(p-x.ph);\ncontext.set('demo',x);\nreturn [{payload:Number(x.temp.toFixed(2)),topic:'Temperature · DEMO'},\n        {payload:Math.round(x.rpm),topic:'Stirring · DEMO'},\n        {payload:Number(x.ph.toFixed(2)),topic:'pH · DEMO'}];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 1400,
+        "wires": [
+            [
+                "7f1ab92c3f5340c5",
+                "d9efbb8fe3ed449b"
+            ],
+            [
+                "075e134cf24646cc",
+                "ec2e9ac511254723"
+            ],
+            [
+                "b93a2fe248724d49",
+                "6e63ab0daa404a1a"
+            ]
+        ]
+    },
+    {
+        "id": "5bc202f42d914857",
+        "type": "mqtt in",
+        "z": "f78b7ed116074fc3",
+        "name": "EMQX IN • bioreactor/cseee02/telemetry",
+        "topic": "bioreactor/cseee02/telemetry",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "9a49dbc332424657",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 1580,
+        "wires": [
+            [
+                "d82c949f5f53497b"
+            ]
+        ]
+    },
+    {
+        "id": "d82c949f5f53497b",
+        "type": "json",
+        "z": "f78b7ed116074fc3",
+        "name": "Parse team telemetry JSON",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 460,
+        "y": 1580,
+        "wires": [
+            [
+                "ff81db28f7c945ea"
+            ]
+        ]
+    },
+    {
+        "id": "ff81db28f7c945ea",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "VALIDATE → temp / rpm / pH + targets + file",
+        "func": "const p=msg.payload;\nif(msg.retain===true||p?.test===true||!p||typeof p!=='object'||Array.isArray(p)||!['temp','rpm','ph'].some(k=>Object.prototype.hasOwnProperty.call(p,k)))return null;\nconst valid=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;\nconst t=valid(p.temp,0,60)?p.temp:null,r=valid(p.rpm,0,2000)?p.rpm:null,h=valid(p.ph,0,14)?p.ph:null;\nconst ts=p.temp_sp===0||valid(p.temp_sp,25,35)?p.temp_sp:null;\nconst rs=p.rpm_sp===0||valid(p.rpm_sp,500,1500)?p.rpm_sp:null;\nconst ps=valid(p.ph_sp,3,7)?p.ph_sp:null;\nconst now=Date.now();flow.set('lastAnyAt',now);flow.set('readings',{heat:t,stir:r,ph:h});\nflow.set('reported',{heat:ts,stir:rs,ph:ps});\nconst live=flow.get('mode')==='live';\nconst sent=flow.get('sentTargets')||{},notes=flow.get('commandNotes')||{};\nconst sync=(k,v)=>{\n    if(!live||flow.get('pending')?.key===k)return null;\n    const q=sent[k];\n    if(q){\n        if(v!==null&&Math.abs(v-q.value)<0.051){delete sent[k];notes[k]='Target reported';}\n        else if(now-q.at<5000)return null;\n        else {delete sent[k];notes[k]=v===null?'Target not confirmed':'Controller reports '+v;}\n    }\n    if(v===null)return null;\n    const old=flow.get('target.'+k);flow.set('target.'+k,v);return old!==v?{payload:v}:null;\n};\nconst heat=sync('heat',ts),stir=sync('stir',rs),ph=sync('ph',ps);flow.set('sentTargets',sent);flow.set('commandNotes',notes);\nconst log={payload:JSON.stringify({...p,received_at:new Date().toISOString()})};\nreturn [live&&t!==null?{payload:t,topic:'Temperature · LIVE'}:null,live&&r!==null?{payload:r,topic:'Stirring · LIVE'}:null,live&&h!==null?{payload:h,topic:'pH · LIVE'}:null,log,heat,stir,ph];",
+        "outputs": 7,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 1580,
+        "wires": [
+            [
+                "7f1ab92c3f5340c5",
+                "d9efbb8fe3ed449b"
+            ],
+            [
+                "075e134cf24646cc",
+                "ec2e9ac511254723"
+            ],
+            [
+                "b93a2fe248724d49",
+                "6e63ab0daa404a1a"
+            ],
+            [
+                "096f4f276ed74b0e"
+            ],
+            [
+                "74868707d6a74d8f"
+            ],
+            [
+                "dbec82780437497a"
+            ],
+            [
+                "b139100c862e4894"
+            ]
+        ]
+    },
+    {
+        "id": "096f4f276ed74b0e",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "LOG • add telemetry JSONL path",
+        "func": "msg.filename=(env.get('HOME')||'.')+'/.node-red/cseee02-final/telemetry.jsonl';return msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1180,
+        "y": 1620,
+        "wires": [
+            [
+                "58996b27773d4484"
+            ]
+        ]
+    },
+    {
+        "id": "58996b27773d4484",
+        "type": "file",
+        "z": "f78b7ed116074fc3",
+        "name": "WRITE • MQTT telemetry (JSONL)",
+        "filename": "filename",
+        "filenameType": "msg",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 1300,
+        "y": 1780,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "95ea16f8c82d43db",
+        "type": "mqtt in",
+        "z": "f78b7ed116074fc3",
+        "name": "EMQX IN • bioreactor/cseee02/status (LWT)",
+        "topic": "bioreactor/cseee02/status",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "9a49dbc332424657",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 1680,
+        "wires": [
+            [
+                "747d0ca631854a1c"
+            ]
+        ]
+    },
+    {
+        "id": "747d0ca631854a1c",
+        "type": "json",
+        "z": "f78b7ed116074fc3",
+        "name": "Parse bridge status JSON",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 460,
+        "y": 1680,
+        "wires": [
+            [
+                "109c21267bf74186"
+            ]
+        ]
+    },
+    {
+        "id": "109c21267bf74186",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "BRIDGE • backend MQTT link monitor (not a dashboard widget)",
+        "func": "const p=msg.payload;if(!p||!['up','down','busy'].includes(p.link))return null;flow.set('bridgeLink',p.link);flow.set('bridgeError',p.last_error||p.reason||'');return null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 1680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a6d7e34ca48a4008",
+        "type": "status",
+        "z": "f78b7ed116074fc3",
+        "name": "EMQX • broker connection observer",
+        "scope": [
+            "5bc202f42d914857"
+        ],
+        "x": 250,
+        "y": 1860,
+        "wires": [
+            [
+                "01df59eac4544561"
+            ]
+        ]
+    },
+    {
+        "id": "01df59eac4544561",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "CONNECTION • update broker readiness",
+        "func": "const status = msg.status || {};\nconst text = String(status.text || \"\").toLowerCase();\n\nconst connected =\n    status.fill === \"green\" &&\n    (text === \"connected\" || text.endsWith(\".connected\"));\n\nflow.set(\"mqttConnected\", connected);\n\nif (!connected) {\n    flow.set(\"liveEnabled\", false);\n    const pending=flow.get('pending');\n    if(pending?.mode==='live'){pending.cancelled=true;flow.set('pending',pending);}\n    flow.set(\"lastAnyAt\", 0);\n    flow.set(\"readings\", {});\n    flow.set(\"reported\", {});\n    flow.set(\"bridgeLink\", \"unknown\");\n}\n\nnode.status({\n    fill: connected ? \"green\" : \"red\",\n    shape: \"dot\",\n    text: connected ? \"MQTT connected\" : \"MQTT offline\"\n});\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 510,
+        "y": 1860,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d47144a931e64fd6",
+        "type": "inject",
+        "z": "f78b7ed116074fc3",
+        "name": "ENABLE LIVE CONTROL",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.5,
+        "topic": "",
+        "payload": "ARM_LIVE",
+        "payloadType": "str",
+        "x": 190,
+        "y": 2200,
+        "wires": [
+            [
+                "19d1d828d75b4091"
+            ]
+        ]
+    },
+    {
+        "id": "e2df3e20b7514c25",
+        "type": "inject",
+        "z": "f78b7ed116074fc3",
+        "name": "DISABLE LIVE CONTROL",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.5,
+        "topic": "",
+        "payload": "DISARM",
+        "payloadType": "str",
+        "x": 160,
+        "y": 2280,
+        "wires": [
+            [
+                "19d1d828d75b4091"
+            ]
+        ]
+    },
+    {
+        "id": "c7eeb8ee0efd4440",
+        "type": "inject",
+        "z": "f78b7ed116074fc3",
+        "name": "STARTUP • initialise DEMO & local targets",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.5,
+        "topic": "",
+        "payload": "0",
+        "payloadType": "num",
+        "x": 230,
+        "y": 1980,
+        "wires": [
+            [
+                "40428c0f26004343"
+            ]
+        ]
+    },
+    {
+        "id": "40428c0f26004343",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "STARTUP • initialise DISARMED DEMO & inputs",
+        "func": "const t=[30,800,5];['heat','stir','ph'].forEach((k,i)=>flow.set('target.'+k,t[i]));return t.map(payload=>({payload}));",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "flow.set('mode','demo');flow.set('liveEnabled',false);flow.set('pending',null);flow.set('mqttConnected',false);flow.set('bridgeLink','unknown');flow.set('lastAnyAt',0);flow.set('reported',{});flow.set('readings',{});flow.set('sentTargets',{});flow.set('commandNotes',{});",
+        "finalize": "",
+        "libs": [],
+        "x": 510,
+        "y": 2050,
+        "wires": [
+            [
+                "74868707d6a74d8f"
+            ],
+            [
+                "dbec82780437497a"
+            ],
+            [
+                "b139100c862e4894"
+            ]
+        ]
+    },
+    {
+        "id": "3a97f5729f554895",
+        "type": "comment",
+        "z": "f78b7ed116074fc3",
+        "name": "MQTT: heat / stir / ph_cal; DEMO never publishes.",
+        "info": "pH command contract requested by dashboard operator: {\"act\":\"ph_cal\",\"val\":5.5}; telemetry ph_sp. Confirm firmware meaning and range before operating connected pumps. Previously checked firmware uses ph_cal for calibration.",
+        "x": 700,
+        "y": 90,
+        "wires": []
+    },
+    {
+        "id": "6cd44bdfd6a54eda",
+        "type": "comment",
+        "z": "f78b7ed116074fc3",
+        "name": "LIVE: select mode to enable sending; disable at any time.",
+        "info": "No sensor or UART prerequisite for MQTT transmission. Use only with team-approved hardware supervision. Disable sending is not an actuator stop.",
+        "x": 740,
+        "y": 125,
+        "wires": []
+    },
+    {
+        "id": "51f5c01851c34876",
+        "type": "inject",
+        "z": "f78b7ed116074fc3",
+        "name": "SELECT DEMO • editor only",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.5,
+        "topic": "",
+        "payload": "demo",
+        "payloadType": "str",
+        "x": 160,
+        "y": 1050,
+        "wires": [
+            [
+                "1191a11dd943443b"
+            ]
+        ]
+    },
+    {
+        "id": "ab7295451a644d24",
+        "type": "inject",
+        "z": "f78b7ed116074fc3",
+        "name": "SELECT LIVE MQTT • enable sending",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.5,
+        "topic": "",
+        "payload": "live",
+        "payloadType": "str",
+        "x": 210,
+        "y": 1100,
+        "wires": [
+            [
+                "1191a11dd943443b"
+            ]
+        ]
+    },
+    {
+        "id": "9537d2828f364e96",
+        "type": "ui-text",
+        "z": "f78b7ed116074fc3",
+        "group": "9478fead19974c83",
+        "order": 2,
+        "width": "4",
+        "height": "1",
+        "name": "Panel status",
+        "label": "",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 14,
+        "color": "#e4e6f0",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 1120,
+        "y": 1000,
+        "wires": []
+    },
+    {
+        "id": "ecdcc486c194404c",
+        "type": "ui-text",
+        "z": "f78b7ed116074fc3",
+        "group": "44455fec965c42c3",
+        "order": 2,
+        "width": "4",
+        "height": "1",
+        "name": "Panel status",
+        "label": "",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 14,
+        "color": "#e4e6f0",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 1120,
+        "y": 1060,
+        "wires": []
+    },
+    {
+        "id": "72389fe2f1c241a2",
+        "type": "ui-text",
+        "z": "f78b7ed116074fc3",
+        "group": "1a82ffc2e0364ca5",
+        "order": 2,
+        "width": "4",
+        "height": "1",
+        "name": "Panel status",
+        "label": "",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 14,
+        "color": "#e4e6f0",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 1120,
+        "y": 1120,
+        "wires": []
+    },
+    {
+        "id": "19549fa114fc49bd",
+        "type": "inject",
+        "z": "f78b7ed116074fc3",
+        "name": "Refresh panel status",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.7,
+        "payload": "",
+        "payloadType": "date",
+        "x": 180,
+        "y": 1000,
+        "wires": [
+            [
+                "158028b673f14ae1"
+            ]
+        ]
+    },
+    {
+        "id": "158028b673f14ae1",
+        "type": "function",
+        "z": "f78b7ed116074fc3",
+        "name": "Panel status • readings and command feedback",
+        "func": "const now=Date.now(),mode=flow.get('mode')||'demo';\nconst r=flow.get('reported')||{},v=flow.get('readings')||{};\nconst connected=flow.get('mqttConnected')===true,link=flow.get('bridgeLink')||'unknown';\nconst fresh=connected&&link==='up'&&now-(flow.get('lastAnyAt')||0)<5000;\nconst enabled=mode==='live'&&connected&&flow.get('liveEnabled')===true;\nconst sent=flow.get('sentTargets')||{},notes=flow.get('commandNotes')||{};\nconst restore=[null,null,null],keys=['heat','stir','ph'];\nconst pending=flow.get('pending');\nif(pending&&now-pending.at>=25000){\n    flow.set('pending',null);restore[keys.indexOf(pending.key)]={payload:flow.get('target.'+pending.key)??null};\n}\nfor(const k of keys){\n    const q=sent[k];\n    if(q&&now-q.at>=5000){\n        delete sent[k];notes[k]='Target not confirmed';\n        if(fresh&&Number.isFinite(r[k])&&flow.get('pending')?.key!==k){flow.set('target.'+k,r[k]);restore[keys.indexOf(k)]={payload:r[k]};}\n    }\n}\nflow.set('sentTargets',sent);flow.set('commandNotes',notes);\nfunction line(k){\n    const available=mode==='demo'||(fresh&&Number.isFinite(v[k]));\n    let text;\n    if(mode==='demo')text='DEMO';\n    else if(!connected)text='MQTT offline';\n    else {\n        const reading=link!=='up'?'Awaiting controller':!fresh?'Awaiting data':!available?'Sensor unavailable':'LIVE';\n        text=reading+' · '+(!enabled?'Sending disabled':notes[k]||'Sending enabled');\n    }\n    return {payload:text,ui_update:{class:available?'bioreactor-available':'bioreactor-unavailable'}};\n}\nreturn [...keys.map(line),...restore];",
+        "outputs": 6,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 1000,
+        "wires": [
+            [
+                "9537d2828f364e96"
+            ],
+            [
+                "ecdcc486c194404c"
+            ],
+            [
+                "72389fe2f1c241a2"
+            ],
+            [
+                "74868707d6a74d8f"
+            ],
+            [
+                "dbec82780437497a"
+            ],
+            [
+                "b139100c862e4894"
+            ]
+        ]
+    },
+    {
+        "id": "404a213f667af342",
+        "type": "ui-template",
+        "z": "f78b7ed116074fc3",
+        "group": "",
+        "page": "36cd74e91b504be5",
+        "ui": "",
+        "name": "Dashboard Styling",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "/* Centre status messages */\n.bioreactor-available,\n.bioreactor-unavailable {\n    text-align: center !important;\n}\n\n/* Hide old gauge readings */\n.nrdb-ui-group:has(.bioreactor-unavailable) .bioreactor-gauge {\n    position: relative;\n}\n\n.nrdb-ui-group:has(.bioreactor-unavailable) .bioreactor-gauge>* {\n    visibility: hidden !important;\n}\n\n/* Display unavailable-data message */\n.nrdb-ui-group:has(.bioreactor-unavailable) .bioreactor-gauge::after {\n    content: \"No live data\";\n    position: absolute;\n    inset: 0;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    color: #9CA3AF;\n    font-size: 20px;\n    font-weight: 500;\n}",
+        "noerr": 0,
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "page:style",
+        "className": "",
+        "x": 270,
+        "y": 140,
+        "wires": [
+            []
+        ]
+    }
+]
