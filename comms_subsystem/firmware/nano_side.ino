@@ -191,8 +191,10 @@ void  cloud_changed(bool /*up*/, unsigned long /*outageMs*/) { /* TODO: policy d
 // instead of a per-interval inference, and 10-bit LEDC PWM at 20 kHz instead of 8-bit analogWrite.
 // His constants and his PI design; the additions are the interval guard and the shared hooks.
 // Pins per physical_subsytem/PIN-ALLOCATION.md: D10 = MOSFET gate, D2 = hall sensor.
-static const int STIR_PWM_PIN  = 10;   // printed D10, GPIO21
-static const int STIR_HALL_PIN = 2;    // printed D2,  GPIO5
+// Board labels, not bare numbers: with the IDE's "By GPIO number" pin mode a bare 10 means GPIO10,
+// which is not the D10 header pin. D10/D2 resolve correctly in both pin-numbering modes.
+static const int STIR_PWM_PIN  = D10;  // printed D10, GPIO21
+static const int STIR_HALL_PIN = D2;   // printed D2,  GPIO5
 
 static const float STIR_PULSES_PER_REV = 70.0f;
 static const float STIR_KV             = 250.0f;   // rpm per volt
@@ -260,7 +262,7 @@ static void stirWritePwm(int duty)
 #endif
 }
 
-static void stirPulseIsr()
+static void IRAM_ATTR stirPulseIsr()   // IRAM: runs even while flash cache is disabled
 {
     const unsigned long nowUs = micros();
 
