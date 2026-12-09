@@ -198,14 +198,14 @@ subsystem owners add fields without breaking the link.
 ### Command `C` — bridge → controller
 
 ```
-$C<seq>,act=<heat|stir|ph_cal|all_off>,val=<numeric>*CK
+$C<seq>,act=<heat|stir|ph_cal|ph|all_off>,val=<numeric>*CK
 ```
 
 | `act` | `val` | Accepted | Effect |
 |---|---|---|---|
 | `heat` | target °C | **25.0 – 35.0** | heater setpoint; local PI loop drives it |
 | `stir` | target rpm | **500 – 1500** | stirrer setpoint |
-| `ph_cal` | `4.00` / `7.00` / `10.00` | those three | start 2-point calibration |
+| `ph_cal` (or `ph`) | target pH | **3.0 – 7.0** | pH setpoint; arms the dosing pumps (the dashboard sends its pH target under this name; no buffer calibration is implemented) |
 | `all_off` | `0` | — | safe state, used on heartbeat loss and at the end of the demo |
 
 `val` outside range ⇒ `err=range`, previous setpoint held. Bounds live in one `#define` block so the

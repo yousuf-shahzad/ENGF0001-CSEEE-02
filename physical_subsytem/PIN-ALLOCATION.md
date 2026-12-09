@@ -12,14 +12,17 @@ board-wide allocation and can revise anything here.
 | RX0 | GPIO0 | comms | UART link RX (from bridge) | `nano_side.ino` `LINK_RX = 0` | **measured 22 Nov** |
 | TX1 | GPIO1 | comms | UART link TX (to bridge) | `nano_side.ino` `LINK_TX = 1` | **measured 22 Nov** |
 | D2 | GPIO5 | stirring | hall-effect RPM sensor, `INPUT_PULLUP`, RISING ISR | `stirring_control.ino` `hallPin = 2` | sketch; verify wiring |
-| D5 | GPIO8 | pH | alkali pump (moved off D10) | `PH sensor.ino` `AlkaliPump = 5` | **assigned 7 Dec** |
+| D6 | GPIO9 | heating | heater MOSFET gate (IRLB8748 via 100 ohm, 10k gate to GND), 20 kHz PWM | `nano_side.ino` `HEAT_PIN = D6` | **assigned 9 Dec**, verify wiring |
+| D8 | GPIO17 | pH | alkali pump | pH code `AlkaliPump = 8`; `nano_side.ino` `PH_ALKALI_PIN = D8` | **9 Dec: D8 per the pH code** (was proposed D5); verify wiring |
 | D9 | — | pH | acid pump | `PH sensor.ino` `AcidPump = 9` | **decided 7 Dec: pH keeps D9** |
 | D10 | GPIO21 | stirring | MOSFET gate, stirrer motor, PWM | `stirring_control.ino` `motorPin = 10` | **decided 7 Dec: released from pH to stirring** |
 | A0 | — | pH | SEN0161 analog output | `PH sensor.ino` `SensorPin A0` | confirmed 7 Dec: not the link TX |
-| D3, D4, D6–D8, D11, D12 | — | — | unassigned | — | free, nothing in the repo uses them |
+| A1 | GPIO2 | heating | thermistor divider: 10k from 3V3, 10k NTC to GND | `nano_side.ino` `THERM_PIN = A1` | **assigned 9 Dec**, verify wiring |
+| D3, D4, D5, D7, D11, D12 | — | — | unassigned | — | free, nothing in the repo uses them |
 
-There is **no heater assignment** here. No heater code is committed anywhere in this repo, so the
-heater MOSFET/relay pin is Leonardo's to give; it belongs in `control_setHeat()` / `control_allOff()`.
+The heater was tested on an ESP32-WROVER DevKitC (GPIO26 gate, GPIO32 thermistor), pins the Nano ESP32
+does not have. On 9 Dec it moved into `nano_side.ino` on **D6** (gate) and **A1** (thermistor); A2 was
+avoided because it is a strapping pin (GPIO3). Leonardo/David can still move either.
 
 ## Why this table exists
 

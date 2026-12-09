@@ -6,8 +6,8 @@
 //                          ▼
 //                     ESP32 Bridge (DevKitC) ─▶ MQTT
 //
-// This file owns: telemetry every 500 ms, command handling + ack, heartbeat, failsafe.
-// The subsystem leads fill in the control_* / sensors_* hooks at the bottom.
+// This file owns: telemetry every 500 ms, command handling + ack, heartbeat, failsafe, and the three
+// local loops behind the control_* / sensors_* hooks at the bottom: stirring, heating and pH.
 // Frame code lives in comms_protocol.h and is shared unchanged with the bridge.
 
 #include "comms_protocol.h"
@@ -24,6 +24,7 @@ using namespace comms;
 // ---- bounds, one place, matching PROTOCOL.md §4 and the block diagram spec ----
 static const float TEMP_MIN = 25.0f, TEMP_MAX = 35.0f;   // °C, ±0.5
 static const float RPM_MIN  = 500.0f, RPM_MAX = 1500.0f; // rpm, ±20
+static const float PH_MIN   = 3.0f,   PH_MAX  = 7.0f;    // pH target, as the dashboard validates it
 
 // Open decision D7 (PROTOCOL.md §4): how long the plant may keep holding setpoint after the bridge
 // reports cloud=0, before it stops heating. 30 s covers a broker reconnect (the bridge retries every
@@ -39,7 +40,7 @@ void  control_begin();
 void  control_allOff();
 void  control_setHeat(float celsius);
 void  control_setStir(float rpm);
-void  control_startPHCalibration(float bufferValue);
+void  control_setPH(float ph);
 void  control_tick();                       // local feedback loops, called once per loop()
 void  cloud_changed(bool up, unsigned long outageMs);
 float control_heatSetpoint();
@@ -123,9 +124,13 @@ static void handleCommand(const Frame& f)
         if (v < RPM_MIN || v > RPM_MAX) { sendAck(f.seq, false, "range"); return; }
         control_setStir(v);
         safeState = false;
-    } else if (strcmp(act, "ph_cal") == 0) {
-        if (v != 4.00f && v != 7.00f && v != 10.00f) { sendAck(f.seq, false, "range"); return; }
-        control_startPHCalibration(v);
+    } else if (strcmp(act, "ph") == 0 || strcmp(act, "ph_cal") == 0) {
+        // The dashboard sends its pH *target* as act=ph_cal (val 3.0-7.0); "ph" is accepted too so
+        // the clearer name works if the dashboard is changed. No buffer calibration exists in the pH
+        // code, so ph_cal has no other meaning to collide with.
+        if (v < PH_MIN || v > PH_MAX) { sendAck(f.seq, false, "range"); return; }
+        control_setPH(v);
+        safeState = false;
     } else {
         sendAck(f.seq, false, "unsupported");
         return;
@@ -316,7 +321,7 @@ static void stirUpdateMeasured(unsigned long nowUs)
 
 // Runs the PI loop at 100 Hz. Returns immediately when the interval has not elapsed, so it never
 // holds the link polling in loop().
-void control_tick()
+static void stirTick()
 {
     const unsigned long nowUs     = micros();
     const unsigned long elapsedUs = nowUs - stirLastLoopUs;
@@ -343,26 +348,236 @@ void control_tick()
     stirWritePwm(duty);
 }
 
+// ------------------------------------------------------------------ heating
+// Ported from physical_subsytem/heater_local/heater_local.ino (the ESP32-WROVER test sketch): same
+// divider, the same fitted thermistor constants, 8.5 V-effective duty and +/-0.5 C on/off control.
+// The pins are new: GPIO26/GPIO32 do not exist on the Nano ESP32 (see PIN-ALLOCATION.md).
+//
+// Heater-on error: on the bench the reading was ~2.2 C low with the heater on (24.52 C against a
+// thermometer at 26.7 C) and accurate with it off. The heater's ~4 A return current shares ground
+// wiring with the thermistor and lifts the bottom of the divider above the ESP32's ground; ~80 mV
+// on the ADC is ~2 C. It is a steady offset, so averaging cannot remove it. plantSample() therefore
+// cuts the heater for the few ms of each reading (~4 % of its power). The pH probe shares the same
+// ground, so it is sampled inside the same pause. The real fix is wiring: heater return straight to
+// the 12 V supply's negative, sensor grounds straight to a Nano GND pin.
+static const int   HEAT_PIN       = D6;      // -> 100 ohm -> IRLB8748 gate (10k gate -> GND)
+static const int   THERM_PIN      = A1;      // 10k from 3V3 to A1, 10k NTC from A1 to GND (ADC1)
+static const float THERM_R_FIXED  = 10000.0f;   // measured fixed resistor
+static const float THERM_VCC      = 3.30f;      // measured on the WROVER: re-measure the Nano's 3V3
+static const float THERM_R0       = 10946.0f;   // 4-point fit 15.0 / 25.6 / 30.7 / 35.4 C,
+static const float THERM_BETA     = 3959.0f;    // max error 0.34 C
+static const float THERM_T0K      = 25.0f + 273.15f;
+static const int   THERM_SAMPLES  = 64;
 
+static const int   HEAT_ON_DUTY   = 513;     // 8.5 V effective from 12 V: (8.5/12)^2 x 1023, ~24 W
+static const float HEAT_HYST      = 0.5f;    // +/- C around the setpoint
+static const float HEAT_CUT_MIN   = 5.0f;    // latching cut-out, independent of the link: the
+static const float HEAT_CUT_MAX   = 38.0f;   // over-temperature guard PROTOCOL.md section 4 asks for
+static const uint8_t HEAT_PWM_CHANNEL = 2;   // only consulted by core 2.x; stirring has channel 0
+static const unsigned int  HEAT_SETTLE_US = 500;   // heater current gone before the ADC reads
+static const unsigned long PLANT_SAMPLE_MS = 100;
 
+static float heatTarget  = NAN;
+static bool  heatEnabled = false;   // armed by a heat command, cleared by all_off or the cut-out
+static bool  heatOutput  = false;   // what the gate is actually doing
+static float tempC       = NAN;
+static float thermV      = NAN;
+
+static void heatWritePwm(int duty)
+{
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+    ledcWrite(HEAT_PIN, (uint32_t)duty);
+#else
+    ledcWrite(HEAT_PWM_CHANNEL, (uint32_t)duty);
+#endif
+}
+
+static void heatSet(bool on)
+{
+    if (on != heatOutput) {
+        heatOutput = on;
+        heatWritePwm(on ? HEAT_ON_DUTY : 0);
+    }
+}
+
+// ------------------------------------------------------------------ pH
+// Ported from physical_subsytem/PH sensor.ino (SEN0161, Uno). Same calibration line, same
+// trimmed-mean window, same 500 ms dose then 10 s mixing. Changes for this board:
+//  - voltage from analogReadMilliVolts() (calibrated, 3.3 V ADC) instead of analogRead x 5 / 1024;
+//  - sampled in bursts inside the heater pause (see heating) instead of every 3 ms;
+//  - the target comes from the dashboard (act=ph_cal / act=ph, 3.0-7.0) instead of a fixed 5.00,
+//    and receiving one is the master switch ON; all_off and the failsafe are OFF.
+// The calibration line was fitted on the Uno, whose 5 V reference was assumed exact. At 14.27 pH/V
+// a 10 mV ADC difference is 0.14 pH, so re-check it against pH 4 and 7 buffers on this board.
+// SEN0161 runs from 5 V; its output stays under ~2.5 V across pH 0-14, but never feed the Nano's
+// 3.3 V-only pins from a probe board that can swing to 5 V.
+static const int   PH_PIN         = A0;
+static const int   PH_ACID_PIN    = D9;
+static const int   PH_ALKALI_PIN  = D8;      // pH code says D8; PIN-ALLOCATION.md had proposed D5
+static const float PH_SLOPE       = 14.2749f;  // pH = slope x V + offset
+static const float PH_OFFSET      = -20.5030f;
+static const float PH_TOL         = 0.20f;     // dead band either side of the target
+static const unsigned long PH_PUMP_MS    = 500;
+static const unsigned long PH_MIX_MS     = 10000;
+static const unsigned long PH_RECHECK_MS = 1000;
+static const int   PH_WINDOW      = 40;
+static const int   PH_PER_SAMPLE  = 8;         // 8 per 100 ms burst: window refreshes every 0.5 s
+
+static uint16_t      phMv[PH_WINDOW] = {0};
+static int           phIdx = 0, phCount = 0;
+static float         phV = NAN, phValue = NAN, phTarget = NAN;
+static bool          phEnabled = false, phPumpOn = false;
+static unsigned long phPumpStart = 0, phNextControl = 0;
+
+static void phStopPumps()
+{
+    digitalWrite(PH_ACID_PIN, LOW);
+    digitalWrite(PH_ALKALI_PIN, LOW);
+    phPumpOn = false;
+}
+
+// Mean of the window without its single lowest and highest sample (the pH code's avergearray).
+static float phTrimmedMeanMv()
+{
+    uint32_t sum = 0;
+    uint16_t lo = 0xFFFF, hi = 0;
+    for (int i = 0; i < phCount; i++) {
+        sum += phMv[i];
+        if (phMv[i] < lo) lo = phMv[i];
+        if (phMv[i] > hi) hi = phMv[i];
+    }
+    if (phCount < 5) return (float)sum / phCount;
+    return (float)(sum - lo - hi) / (phCount - 2);
+}
+
+// ------------------------------------------------------------------ shared sampling
+// Every 100 ms: heater off, both analogue sensors read, heater back as it was.
+static void plantSample()
+{
+    const bool wasOn = heatOutput;
+    if (wasOn) { heatWritePwm(0); delayMicroseconds(HEAT_SETTLE_US); }
+
+    uint32_t thermSum = 0;
+    for (int i = 0; i < THERM_SAMPLES; i++) thermSum += analogReadMilliVolts(THERM_PIN);
+    for (int i = 0; i < PH_PER_SAMPLE; i++) {
+        phMv[phIdx] = (uint16_t)analogReadMilliVolts(PH_PIN);
+        phIdx = (phIdx + 1) % PH_WINDOW;
+        if (phCount < PH_WINDOW) phCount++;
+    }
+
+    if (wasOn) heatWritePwm(HEAT_ON_DUTY);
+
+    thermV = thermSum / (THERM_SAMPLES * 1000.0f);
+    if (thermV < 0.10f || thermV > 3.00f) {
+        tempC = NAN;                                   // open/short, or outside the reliable ADC range
+    } else {
+        const float rth = THERM_R_FIXED * thermV / (THERM_VCC - thermV);   // NTC on the GND side
+        tempC = 1.0f / (1.0f / THERM_T0K + logf(rth / THERM_R0) / THERM_BETA) - 273.15f;
+    }
+
+    if (phCount == PH_WINDOW) {
+        phV = phTrimmedMeanMv() / 1000.0f;
+        phValue = (phV < 0.10f || phV > 3.00f) ? NAN : PH_SLOPE * phV + PH_OFFSET;
+    }
+}
+
+static void heatTick()
+{
+    if (heatEnabled && (isnan(tempC) || tempC < HEAT_CUT_MIN || tempC > HEAT_CUT_MAX)) {
+        heatEnabled = false;                            // latched until the next heat command
+        Serial.printf("[heat] CUT-OUT: T=%.2f C (v=%.3f V), heater off until the next heat command\n",
+                      tempC, thermV);
+    }
+
+    bool want = heatOutput;
+    if (tempC < heatTarget - HEAT_HYST) want = true;
+    if (tempC > heatTarget + HEAT_HYST) want = false;
+    if (!heatEnabled || isnan(tempC)) want = false;
+    heatSet(want);
+}
+
+static void phTick(unsigned long now)
+{
+    if (!phEnabled) { if (phPumpOn) phStopPumps(); return; }
+
+    if (phPumpOn && now - phPumpStart >= PH_PUMP_MS) {
+        phStopPumps();
+        phNextControl = now + PH_MIX_MS;
+        Serial.println("[ph] pump off, mixing");
+    }
+    if (phPumpOn || isnan(phValue) || (long)(now - phNextControl) < 0) return;
+
+    if (phValue < phTarget - PH_TOL) {                  // too acidic: add alkali
+        digitalWrite(PH_ALKALI_PIN, HIGH);
+        phPumpOn = true; phPumpStart = now;
+        Serial.printf("[ph] pH %.2f < %.2f: alkali pump on\n", phValue, phTarget - PH_TOL);
+    } else if (phValue > phTarget + PH_TOL) {           // too alkaline: add acid
+        digitalWrite(PH_ACID_PIN, HIGH);
+        phPumpOn = true; phPumpStart = now;
+        Serial.printf("[ph] pH %.2f > %.2f: acid pump on\n", phValue, phTarget + PH_TOL);
+    } else {
+        phNextControl = now + PH_RECHECK_MS;
+    }
+}
+
+// Called once per loop(). Every part gates on its own interval and returns, so the link is never held.
+static unsigned long plantLastMs = 0, plantDiagMs = 0;
+
+void control_tick()
+{
+    stirTick();
+
+    const unsigned long now = millis();
+    if (now - plantLastMs >= PLANT_SAMPLE_MS) {
+        plantLastMs = now;
+        plantSample();
+        heatTick();
+    }
+    phTick(now);
+
+    // USB bench line: raw voltages next to each reading, so calibration can be checked live.
+    if (now - plantDiagMs >= 2000) {
+        plantDiagMs = now;
+        Serial.printf("[plant] T=%.2f (%.3f V) sp=%.1f heat=%d | pH=%.2f (%.3f V) sp=%.1f acid=%d alk=%d"
+                      " | rpm=%.0f sp=%.0f\n",
+                      tempC, thermV, control_heatSetpoint(), heatOutput ? 1 : 0,
+                      phValue, phV, phEnabled ? phTarget : NAN,
+                      digitalRead(PH_ACID_PIN), digitalRead(PH_ALKALI_PIN),
+                      stirMeasuredRpm, stirTargetRpm);
+    }
+}
+
+// ------------------------------------------------------------------ hooks
 void  sensors_begin()
 {
     pinMode(STIR_HALL_PIN, INPUT_PULLUP);
     attachInterrupt(digitalPinToInterrupt(STIR_HALL_PIN), stirPulseIsr, RISING);
+
+    analogReadResolution(12);
+    analogSetPinAttenuation(THERM_PIN, ADC_11db);
+    analogSetPinAttenuation(PH_PIN, ADC_11db);
 }
-float sensors_tempC()                            { return NAN;   /* heating lead */ }
-float sensors_pH()                               { return NAN;   /* pH lead */ }
+float sensors_tempC()                            { return tempC; }
+float sensors_pH()                               { return phValue; }
 float sensors_rpm()                              { return stirMeasuredRpm; }
 
 void  control_begin()
 {
 #if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
     ledcAttach(STIR_PWM_PIN, STIR_PWM_FREQ_HZ, STIR_PWM_BITS);
+    ledcAttach(HEAT_PIN, STIR_PWM_FREQ_HZ, STIR_PWM_BITS);
 #else
     ledcSetup(STIR_PWM_CHANNEL, STIR_PWM_FREQ_HZ, STIR_PWM_BITS);
     ledcAttachPin(STIR_PWM_PIN, STIR_PWM_CHANNEL);
+    ledcSetup(HEAT_PWM_CHANNEL, STIR_PWM_FREQ_HZ, STIR_PWM_BITS);   // 20 kHz, 10-bit, as the test sketch
+    ledcAttachPin(HEAT_PIN, HEAT_PWM_CHANNEL);
 #endif
     stirWritePwm(0);
+    heatWritePwm(0);
+
+    pinMode(PH_ACID_PIN, OUTPUT);
+    pinMode(PH_ALKALI_PIN, OUTPUT);
+    phStopPumps();
 
     const unsigned long nowUs = micros();
     portENTER_CRITICAL(&stirMux);
@@ -384,11 +599,19 @@ void  control_allOff()
     stirWindowUs       = 0;
     portEXIT_CRITICAL(&stirMux);
     stirWritePwm(0);
-    // Heater output is not assigned yet (no heater code is committed and no pin is allocated):
-    // drive it LOW here once Leonardo/David name the pin, in the same place, so the failsafe
-    // keeps de-energising both actuators.
+
+    heatEnabled = false;
+    heatOutput  = false;
+    heatWritePwm(0);
+
+    phEnabled = false;
+    phStopPumps();
 }
-void  control_setHeat(float /*celsius*/)          { /* heating lead */ }
+void  control_setHeat(float celsius)
+{
+    heatTarget  = celsius;
+    heatEnabled = true;        // also re-arms after a cut-out, like typing "on" in the test sketch
+}
 void  control_setStir(float rpm)
 {
     if (rpm > STIR_RPM_DRIVE_MAX) {
@@ -399,8 +622,13 @@ void  control_setStir(float rpm)
     }
     stirTargetRpm = constrain(rpm, 0.0f, STIR_RPM_DRIVE_MAX);
 }
-void  control_startPHCalibration(float /*buffer*/){ /* pH lead */ }
-float control_heatSetpoint()                      { return NAN; }
+void  control_setPH(float ph)
+{
+    if (!phEnabled) phNextControl = millis() + PH_MIX_MS;   // fresh mixing delay, as the "ON" command
+    phTarget  = ph;
+    phEnabled = true;
+}
+float control_heatSetpoint()                      { return heatEnabled ? heatTarget : NAN; }
 float control_stirSetpoint()                      { return stirTargetRpm; }
-bool  control_heatOn()                            { return false; }
+bool  control_heatOn()                            { return heatOutput; }
 bool  control_stirOn()                            { return stirTargetRpm > 0.0f; }
